@@ -1,13 +1,17 @@
 """
-Tests for the privacy policy, the analytics context processor, the sitemap
-and robots.txt.
+Tests for the privacy policy, the analytics context processor, the sitemap,
+robots.txt and the brand icons.
 """
 
+import json
 from decimal import Decimal
 
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from the_cult_film_club.apps.releases.models import Releases
 
@@ -102,3 +106,73 @@ class RobotsTxtTests(TestCase):
         response = self.client.get("/robots.txt")
         for prefix in ("/accounts/", "/account/", "/checkout/", "/admin/"):
             self.assertContains(response, "Disallow: " + prefix)
+
+
+class BrandIconTests(TestCase):
+    """The brand icon set from issue #153."""
+
+    def test_favicon_ico_at_the_root_redirects_to_the_static_icon(self):
+        response = self.client.get("/favicon.ico")
+        self.assertRedirects(
+            response,
+            "/static/icons/favicon.ico",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
+
+    def test_the_root_favicon_target_is_served(self):
+        response = self.client.get("/static/icons/favicon.ico")
+        self.assertEqual(response.status_code, 200)
+
+    def test_base_html_links_every_icon_and_the_manifest(self):
+        response = self.client.get(reverse("privacy"))
+        for rel, name in (
+            ("icon", "icons/favicon.ico"),
+            ("icon", "icons/icon.svg"),
+            ("apple-touch-icon", "icons/apple-touch-icon.png"),
+            ("manifest", "icons/site.webmanifest"),
+        ):
+            self.assertContains(
+                response, f'<link rel="{rel}" href="{static(name)}"'
+            )
+        self.assertContains(response, 'sizes="any"')
+        self.assertContains(response, 'type="image/svg+xml"')
+        self.assertContains(
+            response, '<meta name="theme-color" content="#17120f">'
+        )
+
+    def test_the_manifest_is_served_and_names_its_icons(self):
+        response = self.client.get(static("icons/site.webmanifest"))
+        self.assertEqual(response.status_code, 200)
+        manifest = json.loads(b"".join(response.streaming_content))
+        self.assertEqual(manifest["name"], "The Cult Film Club")
+        self.assertEqual(manifest["short_name"], "Cult Film Club")
+        self.assertEqual(manifest["theme_color"], "#17120f")
+        self.assertEqual(manifest["background_color"], "#ece0c4")
+        sizes = {icon["sizes"] for icon in manifest["icons"]}
+        self.assertEqual(sizes, {"192x192", "512x512"})
+        # The icon paths are relative to the manifest's own address.
+        for icon in manifest["icons"]:
+            self.assertIsNotNone(finders.find("icons/" + icon["src"]))
+
+    def test_the_icon_files_have_the_promised_sizes(self):
+        with Image.open(finders.find("icons/favicon.ico")) as ico:
+            self.assertEqual(
+                ico.info["sizes"], {(16, 16), (32, 32), (48, 48)}
+            )
+        for name, size in (
+            ("apple-touch-icon.png", 180),
+            ("icon-192.png", 192),
+            ("icon-512.png", 512),
+        ):
+            with Image.open(finders.find("icons/" + name)) as image:
+                self.assertEqual(image.size, (size, size))
+                # Opaque, because iOS fills transparency with black.
+                self.assertNotIn("A", image.getbands())
+
+    def test_the_svg_icon_draws_with_paths_only(self):
+        with open(finders.find("icons/icon.svg"), encoding="utf-8") as svg:
+            markup = svg.read()
+        # No <text>, so the icon never depends on an installed font.
+        self.assertNotIn("<text", markup)
+        self.assertIn("<path", markup)

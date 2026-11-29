@@ -186,6 +186,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.sites",
+    "django.contrib.sitemaps",
     "storages",  # For media file storage on S3
     "whitenoise",  # For static file serving in production
     "the_cult_film_club.apps.home",
@@ -195,6 +196,9 @@ INSTALLED_APPS = [
     "the_cult_film_club.apps.contact",
     "the_cult_film_club.apps.newsletter",
     "the_cult_film_club.apps.releases",
+    # Privacy policy, sitemap, robots.txt and the analytics context
+    # processor. Added with the redesign in issue #106.
+    "the_cult_film_club.apps.legal",
     "allauth",  # For authentication
     "allauth.account",
     "django_ckeditor_5",  # Rich text editor
@@ -391,6 +395,8 @@ TEMPLATES = [
                 # full URLs. Added with issue #116.
                 "django.template.context_processors.media",
                 "the_cult_film_club.apps.cart.contexts.purchases",
+                # Puts GA_MEASUREMENT_ID in scope for base.html.
+                "the_cult_film_club.apps.legal.context_processors.analytics",
             ],
             "builtins": [
                 "crispy_forms.templatetags.crispy_forms_tags",
@@ -521,6 +527,23 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Custom business logic settings
 FREE_DELIVERY = 100
 DELIVERY_RATE = Decimal('5')
+
+# Google Analytics 4 measurement id, in the form G-XXXXXXXXXX.
+#
+# This is not a secret: it appears in the page source of every page that
+# loads the tag. It comes from the environment so that each environment can
+# point at its own property, or at none. Left unset, it is an empty string,
+# and base.html then loads no analytics code at all, which is what local
+# development and the test suite want.
+#
+# The tag only runs after the visitor consents, through the cookie banner.
+# Nothing here changes that; this setting only names the property.
+#
+# No Content-Security-Policy is set anywhere in this repository, so there
+# is no list of hosts to extend. nginx lives in another repository; if a
+# policy is ever added there, it has to allow www.googletagmanager.com and
+# *.google-analytics.com or the tag will be blocked after consent.
+GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "")
 
 # Stripe payment settings
 FREE_DELIVERY_THRESHOLD = 50

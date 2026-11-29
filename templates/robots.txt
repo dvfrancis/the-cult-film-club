@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /accounts/
+Disallow: /account/
+Disallow: /checkout/
+Disallow: /releases/manage/
+Disallow: /admin/
+Disallow: /test-400/
+Disallow: /test-403/
+Disallow: /test-500/
+
+Sitemap: https://{{ request.get_host }}{% url 'sitemap' %}

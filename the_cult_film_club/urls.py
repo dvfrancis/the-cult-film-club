@@ -53,6 +53,9 @@ urlpatterns = [
     path("account/", include("the_cult_film_club.apps.account.urls")),
     path('contact/', include('the_cult_film_club.apps.contact.urls')),
     path("newsletter/", include("the_cult_film_club.apps.newsletter.urls")),
+    # /privacy/, /sitemap.xml and /robots.txt. Mounted at the root because
+    # crawlers only look for the last two there.
+    path("", include("the_cult_film_club.apps.legal.urls")),
 ]
 
 # Only expose test error URLs in DEBUG mode

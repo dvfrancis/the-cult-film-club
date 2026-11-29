@@ -13,7 +13,10 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.template.loader import render_to_string
-from django.test import TestCase
+from django.contrib.auth.models import AnonymousUser
+from django.contrib.sessions.backends.db import SessionStore
+from django.template import engines
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -190,6 +193,28 @@ class CanonicalTests(TestCase):
             "https://testserver/releases/",
         )
 
+    def test_the_page_number_is_kept(self):
+        """
+        Page 2 lists other releases, so it names itself, not page 1.
+        Other parameters still go.
+        """
+        response = self.client.get(
+            reverse("releases"), {"q": "keep", "page": "2"}
+        )
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"),
+            "http://testserver/releases/?page=2",
+        )
+
+    def test_page_one_and_a_bad_page_name_the_bare_path(self):
+        for page in ("1", "0", "last", "2x"):
+            with self.subTest(page=page):
+                response = self.client.get(reverse("releases"), {"page": page})
+                self.assertEqual(
+                    head_tag(response, "rel", "canonical"),
+                    "http://testserver/releases/",
+                )
+
     def test_the_404_page_still_renders(self):
         response = self.client.get("/no-such-page-exists/?x=1")
         self.assertEqual(response.status_code, 404)
@@ -292,3 +317,35 @@ class FitDescriptionTests(TestCase):
         self.assertEqual(
             fit_description("Body&#x27;s Tears", 12), "Body&#x27;s Tears"
         )
+
+
+class HeadBlockNameTests(TestCase):
+    """Issue #148: the head blocks must not clash with child block names."""
+
+    def render(self, source):
+        request = RequestFactory().get("/accounts/somewhere/")
+        request.user = AnonymousUser()
+        # The basket context processor reads the session
+        request.session = SessionStore()
+        return engines["django"].from_string(source).render({}, request)
+
+    def test_a_child_title_block_leaves_the_title_tag_alone(self):
+        """
+        allauth's confirm-code templates fill a block named title with
+        their heading. That must not replace the <title> tag.
+        """
+        page = self.render(
+            '{% extends "base.html" %}'
+            "{% block head_title %}Sign In{% endblock %}"
+            "{% block content %}<h1>{% block title %}Enter Sign-In Code"
+            "{% endblock %}</h1>{% endblock %}"
+        )
+        self.assertIn("<title>The Cult Film Club | Sign In</title>", page)
+
+    def test_no_empty_og_description_without_a_description(self):
+        page = self.render(
+            '{% extends "base.html" %}'
+            "{% block extra_title %}Staff{% endblock %}"
+        )
+        self.assertNotIn('property="og:description"', page)
+        self.assertNotIn('name="description"', page)

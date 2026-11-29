@@ -21,7 +21,9 @@
   {% block extra_meta %}
   {% endblock %}
 
-  <title>{% block title %}The Cult Film Club | {{ page_title }}{% endblock %}</title>
+  {# full_title, not title: allauth's confirm-code templates use a block #}
+  {# named title for their heading, which would replace this tag. #}
+  <title>{% block full_title %}The Cult Film Club | {{ page_title }}{% endblock %}</title>
 
   {% block canonical %}
   {% if page_url %}
@@ -33,7 +35,9 @@
   <meta property="og:site_name" content="The Cult Film Club">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:title" content="{% block og_title %}{{ page_title|default:'The Cult Film Club' }}{% endblock %}">
+  {% if page_description %}
   <meta property="og:description" content="{% block og_description %}{{ page_description }}{% endblock %}">
+  {% endif %}
   {% if page_url %}
   <meta property="og:url" content="{% block og_url %}{{ page_url }}{% endblock %}">
   {% endif %}

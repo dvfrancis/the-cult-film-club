@@ -13,7 +13,7 @@
 {% endcomment %}
 {% block meta_description %}{% filter fit_description %}{{ release.title }}{% if release.director %}, directed by {{ release.director }}{% endif %}, {{ release.release_date|date:"Y" }}. Edition, packaging, censorship history and special features.{% endfilter %}{% endblock %}
 
-{% block title %}{{ release.title }} | The Cult Film Club{% endblock %}
+{% block full_title %}{{ release.title }} | The Cult Film Club{% endblock %}
 
 {% block og_type %}product{% endblock %}
 

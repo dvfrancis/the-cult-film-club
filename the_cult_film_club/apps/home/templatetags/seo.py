@@ -5,6 +5,7 @@ Added with issue #148.
 """
 
 import html
+from urllib.parse import urlencode
 
 from django import template
 from django.conf import settings
@@ -83,10 +84,12 @@ def fit_description(value, limit=DESCRIPTION_LIMIT):
 @register.simple_tag(takes_context=True)
 def canonical_url(context):
     """
-    The absolute URL of the current path, without the query string.
+    The absolute URL of the current path, without most of the query.
 
     A filtered catalogue page such as /releases/?q=x is the same page as
-    /releases/ to a search engine, so both name the path alone. In
+    /releases/ to a search engine, so both name the path alone. The page
+    number stays: page 2 of the catalogue lists other releases, and
+    Google says a paginated series must not point at its first page. In
     production the scheme comes out as https: TLS ends at nginx, and
     SECURE_PROXY_SSL_HEADER tells Django the request arrived secure.
 
@@ -96,7 +99,11 @@ def canonical_url(context):
     request = context.get("request")
     if request is None:
         return ""
-    return request.build_absolute_uri(request.path)
+    path = request.path
+    page = request.GET.get("page", "")
+    if page.isdigit() and int(page) > 1:
+        path += "?" + urlencode({"page": int(page)})
+    return request.build_absolute_uri(path)
 
 
 @register.simple_tag

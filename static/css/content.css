@@ -60,8 +60,8 @@
   margin-top: 0.4rem;
 }
 
+/* No margin here: .prose > * + * spaces it from the paragraph above */
 .reasons {
-  margin: 0;
   padding: 0;
   list-style: none;
   border-top: var(--rule) solid var(--ink);
@@ -443,19 +443,6 @@
   }
 }
 
-/* .prose p { margin: 0 } in components.css outranks .prose > * + *, so
-   paragraphs in a run sat flush. These restore the gap on these pages. */
-.read__body > :is(p, ul, ol, div) + :is(p, ul, ol, div) {
-  margin-top: 1em;
-}
-
 .prose .reasons {
   padding-left: 0;
-}
-
-/* crispy wraps each error in a <p> inside .invalid-feedback, so the
-   "Error:" prefix from components.css sat on a line of its own */
-.invalid-feedback > p {
-  display: inline;
-  margin: 0;
 }

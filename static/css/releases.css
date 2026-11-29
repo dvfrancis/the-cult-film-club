@@ -103,14 +103,6 @@
   border: 2px solid var(--stock);
 }
 
-.icon--fill {
-  fill: currentColor;
-}
-
-.icon--flip {
-  transform: scaleX(-1);
-}
-
 .cat__empty {
   padding: 3rem 0 2rem;
 }
@@ -627,38 +619,6 @@ a.pager__step:hover {
   font-size: clamp(1.6rem, 2.6vw, 2.3rem);
   line-height: 0.95;
   text-transform: uppercase;
-}
-
-/* A crispy .mb-3 is a grid: let the editor shrink to its column */
-.mb-3 {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.ck.ck-editor {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* ---------- CKEditor (review field) in the print world ---------- */
-
-.ck {
-  --ck-border-radius: 0;
-  --ck-color-base-border: var(--ink);
-  --ck-color-base-background: var(--stock);
-  --ck-color-toolbar-background: var(--stock);
-  --ck-color-toolbar-border: var(--ink);
-  --ck-color-focus-border: var(--blood);
-  --ck-color-text: var(--ink);
-  --ck-font-face: var(--text);
-}
-
-.ck.ck-editor__main > .ck-editor__editable {
-  min-height: 8rem;
-  border-width: 2px;
-}
-
-.ck.ck-toolbar {
-  border-width: 2px;
 }
 
 /* ---------- Narrow screens ---------- */

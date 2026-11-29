@@ -42,13 +42,26 @@
     .input-group      Quantity control wrapper. base.js looks it up with
                       closest('.input-group'), so keep this class.
     .qty / .qty__btn / .qty__input   Quantity stepper parts inside it.
+                      Stepper layout applies to .input-group:has(> .qty_input)
+                      only, so crispy's file-field .input-group is unaffected.
+    .ck               CKEditor 5 themed through its --ck-* variables.
+                      A crispy .mb-3 has one minmax(0, 1fr) track, so the
+                      editor shrinks to its column.
 
     crispy_forms (bootstrap5 pack) output is styled as it renders:
     .form-label .form-control .form-select .form-check .form-check-input
     .form-check-label .form-text .invalid-feedback .is-invalid .mb-3
-    .asteriskField .alert-danger. Bootstrap button classes map onto
+    .asteriskField .alert-danger, and the file field's "Currently /
+    Clear" row (.input-group.mb-2 .input-group-text). Each error message
+    (<p> or <span> in .invalid-feedback) gets its own inline "Error:"
+    label. Bootstrap button classes map onto
     .btn: btn-primary, btn-success, btn-dark, black-btn -> ink;
     btn-danger -> red; btn-secondary, btn-light, btn-outline-* -> line.
+
+  ICONS
+    .icon             Stroked SVG icon (base.css), via includes/icon.html.
+    .icon--fill       Solid fill, for rating stars.
+    .icon--flip       Mirrored, for a back arrow.
 
   PRINT PIECES
     .stub             Ticket stub with punched notches. Children:
@@ -378,8 +391,8 @@ select.field__input,
   font-size: 0.88rem;
 }
 
-/* Errors name the problem in red on stock (5.1:1), with a leading bar
-   label so the state never rests on colour alone */
+/* Errors name the problem in red on stock (5.1:1), with a leading
+   "Error:" label so the state never rests on colour alone */
 .field__error,
 .invalid-feedback,
 .errorlist {
@@ -392,8 +405,22 @@ select.field__input,
   font-weight: 700;
 }
 
+/* crispy wraps each message in its own <p> or <span> inside
+   .invalid-feedback, so the label goes on each message: it then reads
+   inline, once per error. A bare-text .invalid-feedback keeps it on the
+   wrapper. */
+.invalid-feedback > :is(p, span) {
+  display: block;
+  margin: 0;
+}
+
+.invalid-feedback > :is(p, span) + :is(p, span) {
+  margin-top: 0.25rem;
+}
+
 .field__error::before,
-.invalid-feedback::before,
+.invalid-feedback:not(:has(> :is(p, span)))::before,
+.invalid-feedback > :is(p, span)::before,
 .errorlist li::before {
   content: "Error: ";
   font-weight: 900;
@@ -521,8 +548,10 @@ select.field__input,
 }
 
 /* Quantity stepper. base.js needs .input-group, .qty_input,
-   .increment-qty and .decrement-qty. */
-.input-group,
+   .increment-qty and .decrement-qty. crispy's file field also prints an
+   .input-group (the "Currently / Clear" row), so the stepper layout keys
+   on the .qty_input inside it, not on .input-group alone. */
+.input-group:has(> .qty_input),
 .qty {
   display: inline-flex;
   align-items: stretch;
@@ -581,6 +610,93 @@ select.field__input,
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* crispy's file field prints "Currently: <file> [ ] Clear" as an
+   .input-group.mb-2 above the file input. Print it as a dotted note,
+   not as a boxed control. Staff release images and the profile photo
+   both use it. */
+.input-group.mb-2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px dotted var(--ink);
+}
+
+.input-group-text {
+  font-size: 0.78rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.input-group.mb-2 .form-control {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+}
+
+.input-group.mb-2 .text-break {
+  overflow-wrap: anywhere;
+}
+
+.input-group.mb-2 .form-check {
+  margin: 0;
+}
+
+/* A crispy .mb-3 is a grid. A one-track minmax(0, 1fr) column lets a
+   wide child (the CKEditor toolbar) shrink to the column, not overflow. */
+.mb-3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* CKEditor (release description, reviews) in the print world */
+.ck {
+  --ck-border-radius: 0;
+  --ck-color-base-border: var(--ink);
+  --ck-color-base-background: var(--stock);
+  --ck-color-toolbar-background: var(--stock);
+  --ck-color-toolbar-border: var(--ink);
+  --ck-color-focus-border: var(--blood);
+  --ck-color-text: var(--ink);
+  --ck-font-face: var(--text);
+}
+
+.ck.ck-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ck.ck-editor__main > .ck-editor__editable {
+  min-height: 8rem;
+  border-width: 2px;
+}
+
+.ck.ck-toolbar {
+  border-width: 2px;
+}
+
+/* ---------- Icon modifiers ---------- */
+
+/* .icon (base.css) is a stroked outline. --fill paints it solid, for
+   rating stars; --flip mirrors it, for a back arrow. */
+.icon--fill {
+  fill: currentColor;
+}
+
+.icon--flip {
+  transform: scaleX(-1);
 }
 
 /* ---------- Stub, specs, banner, snipe ---------- */
@@ -1040,14 +1156,15 @@ a:hover > .banner .banner__img {
   line-height: 1.6;
 }
 
-.prose > * + * {
-  margin-top: 1em;
+/* Reset first, then the flow gap. Both rules weigh one class, so the
+   gap must come second to win; a heavier reset (.prose p) would cancel
+   the gap and leave paragraphs flush. */
+.prose :where(p, ul, ol) {
+  margin: 0;
 }
 
-.prose p,
-.prose ul,
-.prose ol {
-  margin: 0;
+.prose > * + * {
+  margin-top: 1em;
 }
 
 .prose h2 {

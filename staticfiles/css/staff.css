@@ -266,61 +266,9 @@
   text-transform: uppercase;
 }
 
-/* A crispy .mb-3 is a grid: let the editor shrink to its column */
-.mb-3 {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.ck.ck-editor {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.icon--flip {
-  transform: scaleX(-1);
-}
-
 /* ---------- File fields (crispy bootstrap5 markup) ---------- */
 
-/* "Currently: <file> [ ] Clear" prints as a dotted note, not a box */
-.staff .input-group.mb-2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-  margin: 0 0 0.5rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px dotted var(--ink);
-}
-
-.staff .input-group-text {
-  font-size: 0.78rem;
-  font-weight: 900;
-  font-variation-settings: "wdth" 70;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.staff .input-group .form-control {
-  display: flex;
-  flex: 1 1 14rem;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1rem;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 0.95rem;
-}
-
-.staff .input-group .text-break {
-  overflow-wrap: anywhere;
-}
-
-.staff .input-group .form-check {
-  margin: 0;
-}
+/* The "Currently / Clear" row is styled in components.css */
 
 .staff input[type="file"] {
   padding: 0.45rem 0.6rem;
@@ -348,26 +296,12 @@
   border-color: var(--blood);
 }
 
-/* ---------- CKEditor in the print world ---------- */
+/* ---------- CKEditor ---------- */
 
-.ck {
-  --ck-border-radius: 0;
-  --ck-color-base-border: var(--ink);
-  --ck-color-base-background: var(--stock);
-  --ck-color-toolbar-background: var(--stock);
-  --ck-color-toolbar-border: var(--ink);
-  --ck-color-focus-border: var(--blood);
-  --ck-color-text: var(--ink);
-  --ck-font-face: var(--text);
-}
-
+/* The theme lives in components.css; the description field wants a
+   taller writing area than a review does */
 .ck.ck-editor__main > .ck-editor__editable {
   min-height: 10rem;
-  border-width: 2px;
-}
-
-.ck.ck-toolbar {
-  border-width: 2px;
 }
 
 /* ---------- Narrow screens ---------- */

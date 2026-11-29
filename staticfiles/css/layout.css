@@ -564,6 +564,19 @@ main:has(> .page--flush:last-child) + .footer,
     margin: 0;
   }
 
+  /*
+    The word "Basket" is hidden on screen here, so the icon and the total
+    fit beside the logo without covering it. Screen readers still hear it.
+  */
+  .nav__basket-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .nav__list {
     justify-content: space-between;
   }
@@ -594,5 +607,16 @@ main:has(> .page--flush:last-child) + .footer,
 
   .consent__title {
     font-size: 1.8rem;
+  }
+}
+
+/* Room for a four-figure basket total beside the logo on the smallest phones */
+@media (max-width: 360px) {
+  .brand__big {
+    font-size: 2.25rem;
+  }
+
+  .brand__small--club {
+    font-size: 1.45rem;
   }
 }

@@ -75,7 +75,7 @@
         <li class="nav__item--basket">
           <a class="nav__link nav__basket" href="{% url 'cart' %}"{% if url_name == 'cart' %} aria-current="page"{% endif %}>
             {% include "includes/icon.html" with name="basket" %}
-            Basket{% if total %} <span class="nav__total">£{{ total|floatformat:2 }}</span>{% endif %}
+            <span class="nav__basket-label">Basket</span>{% if total %} <span class="nav__total">£{{ total|floatformat:2 }}</span>{% endif %}
           </a>
         </li>
       </ul>

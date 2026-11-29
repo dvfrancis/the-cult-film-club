@@ -52,7 +52,7 @@
         <fieldset class="fieldset checkout__set">
           <legend>Payment</legend>
           <p class="field__label" id="card-label">Card details</p>
-          <div class="card-field" id="card-element" role="group" aria-labelledby="card-label" aria-describedby="card-errors"></div>
+          <div class="card-field" id="card-element" data-font-src="{% static 'fonts/archivo-latin-var.woff2' %}" role="group" aria-labelledby="card-label" aria-describedby="card-errors"></div>
           <div class="card-errors" id="card-errors" role="alert" aria-live="assertive"></div>
           <input type="hidden" value="{{ client_secret }}" name="client_secret">
         </fieldset>

@@ -1,0 +1,47 @@
+{% comment %}
+  One feature on the home page's double bill: cover, title, credit,
+  blurb, collector specs and the ticket stub with "Add to basket".
+  Expects `release` and `heading_id`. The add form posts the same fields
+  as releases/release_details.html: quantity and redirect_url.
+{% endcomment %}
+{% with image=release.featured_image %}
+<div class="feature__body">
+  <a class="feature__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
+    <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+         alt="{{ release.title }} cover" width="500" height="627">
+  </a>
+
+  <div class="feature__text">
+    <h2 class="feature__title" id="{{ heading_id }}">
+      <a href="{% url 'release_details' release.id %}">{{ release.title }}</a>
+    </h2>
+    <p class="feature__credit">{% if release.director %}{{ release.director }}, {% endif %}{{ release.release_date|date:"Y" }}.{% if release.subgenre %} {{ release.subgenre }}.{% elif release.genre %} {{ release.genre }}.{% endif %}</p>
+    {% if release.description %}
+    <p class="feature__blurb">{{ release.description|striptags|truncatewords:34 }}</p>
+    {% endif %}
+    <dl class="specs">
+      {% if release.edition %}<div><dt>Edition</dt><dd>{{ release.edition }}</dd></div>{% endif %}
+      {% if release.resolution %}<div><dt>Disc</dt><dd>{{ release.resolution }}</dd></div>{% endif %}
+      {% if release.packaging %}<div><dt>Packaging</dt><dd>{{ release.packaging }}</dd></div>{% endif %}
+      {% if release.censor_status %}<div><dt>Censorship</dt><dd>{{ release.censor_status }}</dd></div>{% endif %}
+    </dl>
+
+    <div class="stub">
+      <p class="stub__price">
+        <span class="stub__label">Admit one</span>
+        <span class="stub__amount">£{{ release.price }}</span>
+        <span class="stub__stock">{% if release.copies_available > 0 %}{{ release.copies_available }} cop{{ release.copies_available|pluralize:"y,ies" }}{% else %}Sold out{% endif %}</span>
+      </p>
+      <form class="stub__action" action="{% url 'add_to_cart' release.id %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="redirect_url" value="{{ request.path }}">
+        <button class="btn btn--ink" type="submit"{% if release.copies_available == 0 %} disabled{% endif %}>
+          Add to basket<span class="vh">: {{ release.title }}</span>
+        </button>
+        <a class="stub__more" href="{% url 'release_details' release.id %}">Full details<span class="vh">: {{ release.title }}</span></a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endwith %}

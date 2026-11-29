@@ -1,0 +1,8 @@
+{% comment %}
+  Inline SVG icon set. One stroke weight, square caps, drawn on a 24 grid.
+  Usage: {% include "includes/icon.html" with name="search" %}
+  Optional: small=True for the 1em size, extra="class-name" to add a class. Icons are decorative; give the
+  control its own text or a .vh label.
+  Names: search, chevron, arrow, basket, close, plus, minus, scissors,
+  heart, star, user.
+{% endcomment %}<svg class="icon{% if small %} icon--sm{% endif %}{% if extra %} {{ extra }}{% endif %}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{% if name == "search" %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>{% elif name == "chevron" %}<path d="m6 9 6 6 6-6"/>{% elif name == "arrow" %}<path d="M4 12h15M13 6l6 6-6 6"/>{% elif name == "basket" %}<path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>{% elif name == "close" %}<path d="M6 6l12 12M18 6 6 18"/>{% elif name == "plus" %}<path d="M12 5v14M5 12h14"/>{% elif name == "minus" %}<path d="M5 12h14"/>{% elif name == "scissors" %}<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 20 20M8.2 15.8 20 4"/>{% elif name == "heart" %}<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>{% elif name == "star" %}<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z"/>{% elif name == "user" %}<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/>{% endif %}</svg>

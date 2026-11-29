@@ -1,0 +1,613 @@
+/*
+  Home page: the double bill, "On this bill", "Also playing" and the
+  newsletter coupon. Loaded by home/index.html through extra_css.
+*/
+
+/* ---------- The double bill ---------- */
+
+.bill {
+  padding: 1.75rem var(--gutter) 3.5rem;
+}
+
+.bill__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem 2rem;
+  padding-bottom: 1.1rem;
+  border-bottom: var(--rule) solid var(--ink);
+}
+
+.bill__title {
+  margin: 0;
+  font-size: clamp(2.7rem, 4.6vw, 4.5rem);
+  line-height: 0.88;
+  letter-spacing: 0.005em;
+  text-shadow: 0.04em 0.03em 0 var(--blood);
+}
+
+.bill__lede {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.bill__features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr);
+  margin-top: 1.5rem;
+}
+
+.bill__features--single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 52rem;
+}
+
+/* Plates register: the red plate settles into place once, on load.
+   Pure CSS, so the first painted frame is already the offset plate and
+   nothing jumps when scripts arrive. */
+@media (prefers-reduced-motion: no-preference) {
+  .bill__title,
+  .feature__title a,
+  .page-home .brand__big {
+    animation: register 900ms var(--ease-out) 150ms both;
+  }
+
+  .feature--also .feature__title a {
+    animation-name: register-ink;
+  }
+}
+
+@keyframes register {
+  from {
+    text-shadow: 0.16em 0.1em 0 var(--blood);
+  }
+}
+
+@keyframes register-ink {
+  from {
+    text-shadow: 0.16em 0.1em 0 var(--ink);
+  }
+}
+
+.feature {
+  position: relative;
+  min-width: 0;
+}
+
+.feature--also {
+  padding: 1.4rem 1.5rem 1.5rem;
+  background-color: var(--blood);
+  color: var(--stock);
+  border: var(--rule) solid var(--ink);
+  --focus: var(--stock);
+}
+
+/* Halftone screen in ink, heavy at the corner and fading out */
+.feature--also::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dots-ink);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(circle at 100% 0, #000, transparent 55%);
+  mask-image: radial-gradient(circle at 100% 0, #000, transparent 55%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.feature--also > * {
+  position: relative;
+}
+
+.feature--now .banner__img {
+  /* Dark artwork: screen it so the shadows print as red, not mud */
+  filter: grayscale(1) contrast(1.45) brightness(0.95);
+  mix-blend-mode: screen;
+}
+
+.feature__snipe-only {
+  position: relative;
+  height: 3rem;
+}
+
+.feature__body {
+  display: grid;
+  grid-template-columns: minmax(130px, 34%) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.feature--now .feature__body {
+  padding-top: 1.5rem;
+}
+
+.feature__cover {
+  display: block;
+  border: var(--rule) solid var(--ink);
+  background: var(--ink);
+  transform: rotate(-2deg);
+  box-shadow: 0 12px 26px var(--ink-a35);
+  transition: transform 300ms var(--ease-out);
+}
+
+.feature--also .feature__cover {
+  transform: rotate(2deg);
+  box-shadow: 0 12px 26px var(--ink-a55);
+}
+
+.feature__cover:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.feature__cover img {
+  width: 100%;
+  aspect-ratio: 500 / 627;
+  object-fit: cover;
+}
+
+.feature__title {
+  margin: 0;
+  font-size: clamp(3.2rem, 5.6vw, 6rem);
+  line-height: 0.84;
+  letter-spacing: 0.005em;
+}
+
+.feature__title a {
+  text-decoration: none;
+  text-shadow: 0.045em 0.03em 0 var(--blood);
+}
+
+.feature--also .feature__title a {
+  text-shadow: 0.045em 0.03em 0 var(--ink);
+}
+
+.feature__title a:hover {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.08em;
+}
+
+.feature__credit {
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 75;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.feature__blurb {
+  max-width: 46ch;
+  margin: 0.6rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+/* The gutter between the two features */
+.plus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  flex: 1;
+  width: var(--rule);
+  background: var(--ink);
+}
+
+.plus span {
+  font-family: var(--display);
+  font-size: 5.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.04em;
+}
+
+/* The rest of the bill: banners under the second feature */
+.support {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 1.6rem 0 0;
+  padding: 1.1rem 0 0;
+  list-style: none;
+  border-top: var(--rule) solid var(--stock);
+}
+
+.support__link {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.support__word {
+  font-family: var(--display);
+  font-size: 2.6rem;
+  line-height: 0.8;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--stock);
+}
+
+.support__name {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+a.support__link:hover .support__name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+a.support__link:hover .banner__img {
+  transform: scale(1.04);
+}
+
+/* Banners alone on the stock, when no second feature carries them */
+.bill__banners {
+  margin-top: 1.5rem;
+}
+
+.support--stock {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.support--stock .support__word {
+  -webkit-text-stroke-color: var(--ink);
+}
+
+.support--stock .banner--small {
+  background: var(--blood);
+}
+
+/* ---------- On this bill ---------- */
+
+.onbill {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  gap: 2rem 4rem;
+  padding: 4.5rem var(--gutter) 5rem;
+  border-top: 6px solid var(--ink);
+}
+
+.onbill__title {
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  display: grid;
+  margin: 0;
+  padding: 1rem 0 1.5rem 1rem;
+  font-size: clamp(3.6rem, 8vw, 6rem);
+  line-height: 0.82;
+  isolation: isolate;
+}
+
+/* A red halftone that grows from fine to coarse behind the heading */
+.onbill__title::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1rem -1rem 0;
+  z-index: -1;
+  background: var(--dots-blood);
+  background-size: 8px 8px;
+  -webkit-mask-image: linear-gradient(160deg, #000 10%, transparent 80%);
+  mask-image: linear-gradient(160deg, #000 10%, transparent 80%);
+}
+
+.onbill__title span:nth-child(2) {
+  color: var(--blood);
+}
+
+.onbill__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem 2.5rem;
+  padding: 1.1rem 0 1.2rem;
+  border-top: 4px solid var(--ink);
+}
+
+.credit:last-child {
+  border-bottom: 4px solid var(--ink);
+}
+
+.credit__head {
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  line-height: 0.92;
+}
+
+.credit p {
+  max-width: 48ch;
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.credit--xl .credit__head {
+  font-size: clamp(2.6rem, 4.6vw, 4.2rem);
+  text-shadow: 0.04em 0.03em 0 var(--blood);
+}
+
+.credit--red .credit__head {
+  color: var(--blood);
+}
+
+.credit--outline {
+  padding-right: 1.25rem;
+  padding-left: 1.25rem;
+  background: var(--ink);
+  color: var(--stock);
+  --focus: var(--stock);
+}
+
+.credit--outline a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 4px;
+}
+
+/* ---------- Also playing ---------- */
+
+.handbill {
+  position: relative;
+  padding: 4rem var(--gutter) 4.5rem;
+  background: var(--ink);
+  color: var(--stock);
+  --focus: var(--stock);
+}
+
+.handbill::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5rem;
+  background: var(--dots-blood);
+  background-size: 9px 9px;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+  pointer-events: none;
+}
+
+.handbill__head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+
+.handbill__title {
+  margin: 0;
+  font-size: clamp(3.4rem, 7vw, 6rem);
+  line-height: 0.85;
+}
+
+/* ---------- Newsletter coupon ---------- */
+
+.coupon-wrap {
+  position: relative;
+  padding: 4.5rem var(--gutter);
+  background: var(--blood);
+}
+
+.coupon-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dots-ink);
+  background-size: 8px 8px;
+  -webkit-mask-image: linear-gradient(115deg, #000 0%, transparent 45%, transparent 60%, #000 100%);
+  mask-image: linear-gradient(115deg, #000 0%, transparent 45%, transparent 60%, #000 100%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.coupon {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 2rem 3.5rem;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 2.75rem 3rem;
+  background: var(--stock);
+  outline: 3px dashed var(--ink);
+  outline-offset: -14px;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 22px 44px var(--ink-a55);
+}
+
+.coupon__scissors {
+  position: absolute;
+  top: -2px;
+  left: 3rem;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  background: var(--stock);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  transform: rotate(-90deg);
+}
+
+.coupon__title {
+  margin: 0 0 1rem;
+  font-size: clamp(3.2rem, 6vw, 5.5rem);
+  line-height: 0.85;
+  text-shadow: 0.04em 0.03em 0 var(--blood);
+}
+
+.coupon__intro p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.coupon__form {
+  display: grid;
+  gap: 1.2rem;
+  justify-items: start;
+}
+
+.coupon__form .field,
+.coupon__form .fieldset {
+  margin: 0;
+}
+
+.coupon__small {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 1180px) {
+  .bill__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .bill__lede {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .bill__head {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .bill__lede {
+    grid-row: auto;
+  }
+
+  /* One tall one-sheet, billing order kept */
+  .bill__features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plus {
+    flex-direction: row;
+    margin: 1.25rem 0;
+  }
+
+  .plus::before,
+  .plus::after {
+    width: auto;
+    height: var(--rule);
+  }
+
+  .plus span {
+    font-size: 4rem;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .onbill {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .onbill__title {
+    position: relative;
+    top: auto;
+    display: block;
+    padding-bottom: 1rem;
+  }
+
+  .credit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coupon {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.5rem 1.75rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .feature__body {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: 1rem 1.1rem;
+  }
+
+  .feature__text {
+    display: contents;
+  }
+
+  .feature__cover {
+    grid-row: 1 / span 2;
+  }
+
+  .feature__title {
+    grid-column: 2;
+    align-self: end;
+    font-size: 3.4rem;
+  }
+
+  .feature__credit {
+    grid-column: 2;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  .feature__blurb,
+  .feature .specs,
+  .feature .stub {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .feature--also {
+    padding: 1.1rem 1rem 1.25rem;
+  }
+
+  .support {
+    gap: 0.9rem;
+  }
+
+  .support__word {
+    font-size: 2rem;
+  }
+
+  .support__name {
+    font-size: 1.45rem;
+  }
+
+  .coupon {
+    padding: 2.25rem 1.25rem;
+    transform: none;
+  }
+}

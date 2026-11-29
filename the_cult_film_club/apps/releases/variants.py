@@ -1,17 +1,30 @@
 """
 Smaller WebP copies of the release artwork (issue #150).
 
-A cover is a 500 x 627 PNG of 130 to 217 KB, and no page shows one wider
-than about 300 CSS pixels. Each image therefore gets two WebP copies, 240
-and 480 pixels wide, stored next to the original:
+No page shows a cover wider than about 300 CSS pixels, and the originals
+are PNGs of 83 to 218 KB. Each image therefore gets WebP copies stored next
+to the original, at the widths that variant_widths() allows:
 
     releases/<id>          the original, unchanged
     releases/<id>-w240     WebP, 240 px wide
     releases/<id>-w480     WebP, 480 px wide
 
-Templates offer all three in a srcset (see templatetags/release_images.py),
-and only once Images.has_variants is True, so a row never points a browser
-at a copy that was not written.
+Most originals are narrower than 480 px (220 to 250 px, a few 340 to 432),
+so the first version, which wrote copies for 480 px and wider only, missed
+154 of 161 images. A narrow original now gets a copy at each standard
+width it can fill, plus a copy at its own width. That copy is the same
+size as the original, re-encoded as WebP, and holds most of the saving:
+
+    500 px original   -w240, -w480
+    432 px original   -w240, -w432
+    250 px original   -w240, -w250
+    220 px original   -w220
+
+Images.source_width records the width of the original, so the srcset can
+name each copy and give its true width. Templates offer the copies (see
+templatetags/release_images.py) only once Images.has_variants is True and
+source_width is set, so a row never points a browser at a copy that was not
+written.
 
 The copies are written through the storage API, so tests can swap S3 for
 an in-memory storage, and so django-storages puts AWS_LOCATION in front of
@@ -26,15 +39,10 @@ from PIL import Image, ImageOps
 
 logger = logging.getLogger(__name__)
 
-# Widths of the copies, smallest first. 240 covers every card and basket
-# line at 1x, 480 covers them at 2x and the release page at 1x.
+# The standard widths of the copies, smallest first. 240 covers every card
+# and basket line at 1x, 480 covers them at 2x and the release page at 1x.
+# An original gets only the ones it is wide enough for; see variant_widths.
 VARIANT_WIDTHS = (240, 480)
-
-# The width the srcset claims for the original. Every cover is 500 px wide,
-# and the templates already hard-code width="500" height="627". A wider
-# upload would only make the browser fetch it a little more often than it
-# needs to; it never shows the wrong picture.
-ORIGINAL_WIDTH = 500
 
 # About 80 keeps the artwork free of visible blocking at these sizes.
 WEBP_QUALITY = 80
@@ -55,6 +63,24 @@ class VariantError(Exception):
     """A variant could not be made for a reason worth reporting."""
 
 
+def variant_widths(source_width):
+    """
+    The widths of the copies for an original `source_width` px wide.
+
+    Every standard width that is not wider than the original, plus the
+    original's own width when it is narrower than the largest standard
+    width (issue #150). Never wider than the original, so a copy is never
+    upscaled and every srcset width descriptor is true.
+
+        500 -> (240, 480)     432 -> (240, 432)
+        250 -> (240, 250)     240 -> (240,)       220 -> (220,)
+    """
+    widths = [w for w in VARIANT_WIDTHS if w <= source_width]
+    if source_width < max(VARIANT_WIDTHS) and source_width not in widths:
+        widths.append(source_width)
+    return tuple(widths)
+
+
 def variant_name(name, width):
     """The storage key of the copy of `name` that is `width` px wide."""
     return f"{name}-w{width}"
@@ -68,8 +94,13 @@ def can_have_variants(image):
 
 def _encode(source, width):
     """Return the WebP bytes of `source` scaled to `width` px wide."""
-    height = round(source.height * width / source.width)
-    resized = source.resize((width, height), Image.LANCZOS)
+    if width == source.width:
+        # The copy at the original's own width (issue #150). A resize to
+        # the same size would only soften it, so it is re-encoded as is.
+        resized = source
+    else:
+        height = round(source.height * width / source.width)
+        resized = source.resize((width, height), Image.LANCZOS)
     buffer = BytesIO()
     resized.save(buffer, format="WEBP", quality=WEBP_QUALITY, method=6)
     return buffer.getvalue()
@@ -89,10 +120,15 @@ def _open_source(image, storage):
 
 def make_variants(image, storage=None):
     """
-    Write the WebP copies of one Images row and return their keys.
+    Write the WebP copies of one Images row and return their widths.
 
-    Raises VariantError, or whatever the storage raises, on failure. It
-    does not touch has_variants; see make_variants_and_flag.
+    The widths come from variant_widths() and the original's real width.
+    That width is also put on image.source_width, in memory only, for
+    mark_has_variants to store.
+
+    Raises VariantError when the original is not under releases/ or cannot
+    be opened, or whatever the storage raises, on failure. It does not
+    save the row; see make_variants_and_flag.
 
     Safe to repeat. AWS_S3_FILE_OVERWRITE is False, so saving to a key that
     exists would land on a new, random key that no template asks for. A
@@ -104,19 +140,16 @@ def make_variants(image, storage=None):
     if not name.startswith(WRITABLE_PREFIX):
         raise VariantError(f"{name or '(empty)'} is not under releases/")
 
-    source = _open_source(image, storage)
-    if source.width < max(VARIANT_WIDTHS):
-        # Never upscale. A copy narrower than its name says would make the
-        # srcset width descriptors lie, so the row keeps the original only.
-        raise VariantError(
-            f"{name} is {source.width} px wide, narrower than "
-            f"{max(VARIANT_WIDTHS)} px"
-        )
+    try:
+        source = _open_source(image, storage)
+    except (OSError, ValueError) as exc:
+        # A missing key, or a file Pillow cannot read. PIL's
+        # UnidentifiedImageError is an OSError.
+        raise VariantError(f"{name} could not be opened: {exc}") from exc
 
-    keys = []
-    for width in VARIANT_WIDTHS:
+    widths = variant_widths(source.width)
+    for width in widths:
         key = variant_name(name, width)
-        keys.append(key)
         if storage.exists(key):
             continue
         content = ContentFile(_encode(source, width))
@@ -126,20 +159,25 @@ def make_variants(image, storage=None):
         saved = storage.save(key, content)
         if saved != key:
             raise VariantError(f"{key} was stored as {saved}")
-    return keys
+    image.source_width = source.width
+    return widths
 
 
 def mark_has_variants(image):
     """
-    Set has_variants on the row, if it still holds the same image.
+    Set has_variants and source_width on the row, if it still holds the
+    same image. Call it after make_variants, which reads source_width.
 
     A queryset update rather than save(), so Images.save does not run
     again, and filtered on the image name, so a replacement uploaded in
-    the meantime is not marked with copies of its predecessor.
+    the meantime is not marked with copies of its predecessor. Both
+    fields go in the one update, because the srcset needs both (#150).
     """
+    if image.source_width is None:
+        raise VariantError(f"{image.image.name} has no source width")
     type(image).objects.filter(
         pk=image.pk, image=image.image.name
-    ).update(has_variants=True)
+    ).update(has_variants=True, source_width=image.source_width)
     image.has_variants = True
 
 

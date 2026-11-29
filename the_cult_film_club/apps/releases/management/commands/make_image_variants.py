@@ -4,15 +4,22 @@ Write the WebP copies for every image that does not have them (issue #150).
 New uploads get their copies as they are saved. This covers the rows that
 were in the database before that, and any upload whose copies failed.
 
+It also records the width of each original in Images.source_width. The
+first backfill marked 7 rows with has_variants and no width, and those
+rows serve no srcset until a run records it. For them it reads the
+original and writes nothing, because their copies exist already.
+
     manage.py make_image_variants --dry-run
     manage.py make_image_variants --limit 5
     manage.py make_image_variants
 
-Safe to run again. It only picks rows with has_variants False, and a copy
-already in storage from an interrupted run is kept, not written twice.
+Safe to run again. It only picks rows with has_variants False or no
+source_width, and a copy already in storage from an interrupted run is
+kept, not written twice.
 """
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Q
 
 from the_cult_film_club.apps.releases import variants
 from the_cult_film_club.apps.releases.models import Images
@@ -20,8 +27,8 @@ from the_cult_film_club.apps.releases.models import Images
 
 class Command(BaseCommand):
     help = (
-        "Write the 240 and 480 px WebP copies of release images that do "
-        "not have them yet, and mark those rows."
+        "Write the WebP copies of release images that do not have them "
+        "yet, record the width of each original, and mark those rows."
     )
 
     def add_arguments(self, parser):
@@ -41,7 +48,9 @@ class Command(BaseCommand):
         if limit is not None and limit < 1:
             raise CommandError("--limit must be 1 or more")
 
-        pending = Images.objects.filter(has_variants=False).order_by("pk")
+        pending = Images.objects.filter(
+            Q(has_variants=False) | Q(source_width__isnull=True)
+        ).order_by("pk")
         eligible = pending.filter(
             image__startswith=variants.WRITABLE_PREFIX
         )
@@ -53,18 +62,18 @@ class Command(BaseCommand):
 
         made = failed = 0
         for image in eligible:
-            keys = [
-                variants.variant_name(image.image.name, width)
-                for width in variants.VARIANT_WIDTHS
-            ]
+            name = image.image.name
             if dry_run:
+                # The widths depend on the original, which a dry run does
+                # not read, so it names the image only.
                 self.stdout.write(
-                    f"would write {', '.join(keys)} (Images {image.pk})"
+                    f"would read {name} and write its copies "
+                    f"(Images {image.pk})"
                 )
                 made += 1
                 continue
             try:
-                variants.make_variants(image)
+                widths = variants.make_variants(image)
             except Exception as exc:
                 failed += 1
                 self.stderr.write(
@@ -73,7 +82,11 @@ class Command(BaseCommand):
                 continue
             variants.mark_has_variants(image)
             made += 1
-            self.stdout.write(f"wrote {', '.join(keys)}")
+            keys = [variants.variant_name(name, w) for w in widths]
+            self.stdout.write(
+                f"{name} is {image.source_width} px wide: "
+                f"{', '.join(keys)}"
+            )
 
         verb = "would make" if dry_run else "made"
         summary = (

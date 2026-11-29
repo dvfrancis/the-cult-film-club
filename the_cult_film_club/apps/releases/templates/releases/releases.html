@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load release_images %}
 
 {% block extra_meta %}
 <meta name="description"
@@ -94,6 +95,7 @@
       {% with image=release.featured_image %}
       <a class="hb__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
         <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+             {% cover_srcset image "catalogue" %}
              alt="{{ release.title }} cover" width="500" height="627"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
       </a>
       {% endwith %}

@@ -34,7 +34,10 @@
     <article class="feature feature--now" aria-labelledby="feature-now">
       {% if keep_banner %}
       <a class="banner" href="{% url 'release_details' keep_banner.release.id %}" tabindex="-1" aria-hidden="true">
-        <img class="banner__img" src="{{ keep_banner.url }}" alt="" width="2808" height="1248" fetchpriority="high">
+        {# sizes: measured, see includes/support_banners.html (issue #150) #}
+        <img class="banner__img" src="{{ keep_banner.url }}" srcset="{{ keep_banner.srcset }}"
+             sizes="(max-width: 900px) calc(95.7vw - 21px), calc(48.4vw - 63px)"
+             alt="" width="2808" height="1248" fetchpriority="high">
         <span class="snipe">Now showing</span>
       </a>
       {% else %}

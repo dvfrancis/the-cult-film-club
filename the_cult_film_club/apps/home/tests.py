@@ -123,3 +123,44 @@ class SiteRecordTests(TestCase):
             Site.objects.get(id=1).domain,
             "cultfilmclub.dominicfrancis.co.uk",
         )
+
+
+class BannerSrcsetTests(TestCase):
+    """
+    The banner copies are uploaded by hand (issue #150), so the page has
+    to name them exactly as they were uploaded.
+    """
+
+    def test_each_banner_offers_both_copies_and_the_original(self):
+        from the_cult_film_club.apps.home import views
+
+        response = self.client.get(reverse("home"))
+        for banner in [views.KEEP_BANNER, *views.SUPPORT_BANNERS]:
+            url = settings.MEDIA_URL + banner["image"]
+            self.assertContains(
+                response,
+                f'srcset="{url}-w800 800w, {url}-w1600 1600w, '
+                f'{url} 2808w"',
+            )
+
+    def test_the_keep_banner_gets_its_own_sizes_over_the_feature(self):
+        from the_cult_film_club.apps.home import views
+
+        Releases.objects.create(
+            pk=views.NOW_SHOWING_ID,
+            title="The Keep",
+            release_date=timezone.now().date(),
+            price=Decimal("19.99"),
+        )
+        response = self.client.get(reverse("home"))
+        self.assertContains(
+            response,
+            'sizes="(max-width: 900px) calc(95.7vw - 21px), '
+            'calc(48.4vw - 63px)"',
+        )
+
+    def test_the_widths_match_the_uploaded_files(self):
+        from the_cult_film_club.apps.home import views
+
+        self.assertEqual(views.BANNER_VARIANT_WIDTHS, (800, 1600))
+        self.assertEqual(views.BANNER_ORIGINAL_WIDTH, 2808)

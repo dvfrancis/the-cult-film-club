@@ -46,6 +46,17 @@
     thumbs.forEach(function (thumb) {
       thumb.addEventListener("click", function (event) {
         event.preventDefault();
+        // A srcset wins over src, so the old one has to go or be replaced
+        // before the swap shows (issue #150). Images without WebP copies
+        // carry no data-gallery-srcset and fall back to src alone.
+        var srcset = thumb.getAttribute("data-gallery-srcset");
+        if (srcset) {
+          mainImage.sizes = thumb.getAttribute("data-gallery-sizes");
+          mainImage.srcset = srcset;
+        } else {
+          mainImage.removeAttribute("srcset");
+          mainImage.removeAttribute("sizes");
+        }
         mainImage.src = thumb.getAttribute("data-gallery-src");
         mainImage.alt = thumb.getAttribute("data-gallery-alt");
         thumbs.forEach(function (other) {

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load release_images %}
 {% block extra_meta %}
 <meta name="description"
     content="Manage your profile, addresses, order history, and wishlist on The Cult Film Club. Update your photo, add or edit addresses, view past orders, and manage your wishlist items.">
@@ -140,6 +141,7 @@
             {% with image=release.featured_image %}
             <a class="hb__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
               <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+                   {% cover_srcset image "vault" %}
                    alt="{{ release.title }} cover" width="500" height="627" loading="lazy">
             </a>
             {% endwith %}

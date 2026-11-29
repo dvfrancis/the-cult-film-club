@@ -2,10 +2,12 @@
   Release card for an .hb-grid. Expects `release`.
   The title is an h3, so put the grid under an h2.
 {% endcomment %}
+{% load release_images %}
 <li class="hb">
   {% with image=release.featured_image %}
   <a class="hb__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
     <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+         {% cover_srcset image "card" %}
          alt="{{ release.title }} cover" width="500" height="627" loading="lazy">
   </a>
   {% endwith %}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load release_images %}
 
 {% block extra_meta %}
 <meta name="description"
@@ -45,12 +46,15 @@
       <ul class="receipt__lines">
         {% for item in order.lineitems.all %}
         <li class="receipt__line">
-          {% if item.release.featured_image %}
-          <img class="receipt__cover" src="{{ item.release.featured_image.image.url }}"
+          {% with image=item.release.featured_image %}
+          {% if image %}
+          <img class="receipt__cover" src="{{ image.image.url }}"
+               {% cover_srcset image "line" %}
                alt="Cover of {{ item.release.title }}" width="500" height="627" loading="lazy">
           {% else %}
           <span class="receipt__cover receipt__cover--none" aria-hidden="true"></span>
           {% endif %}
+          {% endwith %}
           <p class="receipt__line-title">
             {{ item.release.title }}
             <span class="receipt__line-qty">{{ item.quantity }} &times; £{{ item.release.price|floatformat:2 }}</span>

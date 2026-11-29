@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load release_images %}
 
 {% block extra_meta %}
 <meta name="description"
@@ -25,6 +26,7 @@
       <figure class="sheet__cover">
         {% with first=images.0 %}
         <img id="sheet-main-image" src="{{ first.image.url }}"
+             {% cover_srcset first "detail" %}
              alt="{% if first.caption %}{{ first.caption }}{% else %}{{ release.title }} cover{% endif %}"
              width="500" height="627" fetchpriority="high">
         {% endwith %}
@@ -35,8 +37,9 @@
         <li>
           <a class="sheet__thumb" href="{{ img.image.url }}" data-gallery-src="{{ img.image.url }}"
              data-gallery-alt="{% if img.caption %}{{ img.caption }}{% else %}{{ release.title }} image {{ forloop.counter }}{% endif %}"
+             {% cover_gallery_data img "detail" %}
              {% if forloop.first %}aria-current="true"{% endif %}>
-            <img src="{{ img.image.url }}" alt="" width="500" height="627" loading="lazy">
+            <img src="{{ img.image.url }}" {% cover_srcset img "thumb" %} alt="" width="500" height="627" loading="lazy">
             <span class="vh">Show image {{ forloop.counter }}{% if img.caption %}: {{ img.caption }}{% endif %}</span>
           </a>
         </li>

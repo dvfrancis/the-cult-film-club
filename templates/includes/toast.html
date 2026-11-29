@@ -4,6 +4,7 @@
   site.js dismisses it after a delay, pauses while hovered or focused,
   and wires the close button. Errors are announced at once (role=alert).
 {% endcomment %}
+{% load release_images %}
 <div class="toast toast--{{ level_name }}" data-toast {% if level_name == "error" %}role="alert"{% else %}role="status"{% endif %}>
   <p class="toast__level">{{ level_label }}</p>
   <p class="toast__text">{{ message }}</p>
@@ -12,7 +13,7 @@
     {% for item in purchases %}
     <li>
       {% with image=item.release.featured_image %}
-      <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}" alt="" width="40" height="50">
+      <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}" {% cover_srcset image "toast" %} alt="" width="40" height="50">
       {% endwith %}
       <span>{{ item.release.title }} <span class="vh">quantity</span>({{ item.quantity }})</span>
     </li>

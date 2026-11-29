@@ -179,3 +179,7 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Redesign working files (issue #106)
+design-options/
+.claude/launch.json

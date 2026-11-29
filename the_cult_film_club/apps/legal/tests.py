@@ -27,8 +27,10 @@ class PrivacyPageTests(TestCase):
     def test_the_privacy_page_contains_no_em_dash(self):
         response = self.client.get(reverse("privacy"))
         body = response.content.decode()
-        start = body.index('<article class="prose">')
-        end = body.index("</article>", start)
+        # The whole main region, so the test does not depend on the classes
+        # the policy's wrapper happens to carry.
+        start = body.index("<main")
+        end = body.index("</main>", start)
         self.assertNotIn("—", body[start:end])
 
 

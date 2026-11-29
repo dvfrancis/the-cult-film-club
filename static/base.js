@@ -301,20 +301,27 @@ document.addEventListener('DOMContentLoaded', function () {
         let stripePublicKey = JSON.parse(stripe_public_key_elem.textContent);
         let clientSecret = JSON.parse(client_secret_elem.textContent);
         let stripe = Stripe(stripePublicKey);
-        let elements = stripe.elements();
+        // The card field is an iframe served by Stripe, so it cannot read the
+        // site's CSS. The font is loaded into the iframe here, and the colours
+        // repeat the ink, ink tint and blood values from static/css/tokens.css.
+        let elements = stripe.elements({
+            fonts: [{
+                cssSrc: 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap'
+            }]
+        });
         let style = {
             base: {
-                color: '#000',
-                fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+                color: '#17120f',
+                fontFamily: '"Archivo", sans-serif',
                 fontSmoothing: 'antialiased',
                 fontSize: '16px',
                 '::placeholder': {
-                    color: '#aab7c4'
+                    color: 'rgba(23, 18, 15, 0.55)'
                 }
             },
             invalid: {
-                color: '#dc3545',
-                iconColor: '#dc3545'
+                color: '#b8141b',
+                iconColor: '#b8141b'
             }
         };
         let card = elements.create('card', {

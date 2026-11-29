@@ -1,7 +1,6 @@
 from allauth.account.forms import SignupForm
 from django import forms
 from django_countries.fields import CountryField
-from django_countries.widgets import CountrySelectWidget
 
 from .models import Profile, Address, WishlistItem, PriorityLevel
 from allauth.account.forms import LoginForm
@@ -44,26 +43,22 @@ class CustomLoginForm(LoginForm):
             })
 
 
-class AccessibleCountrySelectWidget(CountrySelectWidget):
+class AccessibleCountrySelectWidget(forms.Select):
     """
-    Custom CountrySelectWidget that removes invalid placeholder attribute
-    and adds proper alt text to flag images
+    Plain country select with no placeholder attribute.
+
+    This was a django_countries CountrySelectWidget. That widget renders a
+    flag image with an inline style and an inline onchange handler, which
+    break the rule that HTML, CSS and JavaScript stay in separate files.
+    The flag added nothing a sighted visitor needs, so it went with the
+    redesign in issue #106. The choices still come from CountryField.
     """
     def __init__(self, attrs=None):
-        # Remove placeholder from attrs if present
+        # A select cannot take a placeholder, so drop one if it is passed
         if attrs and 'placeholder' in attrs:
             attrs = attrs.copy()
             del attrs['placeholder']
         super().__init__(attrs)
-
-    def render(self, name, value, attrs=None, renderer=None):
-        html = super().render(name, value, attrs, renderer)
-        # Add alt attribute to the flag image
-        html = html.replace(
-            'src="/static/flags/__.gif"',
-            'src="/static/flags/__.gif" alt="Country flag"'
-        )
-        return html
 
 
 class AccountSignupForm(SignupForm):

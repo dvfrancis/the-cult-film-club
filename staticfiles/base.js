@@ -304,9 +304,16 @@ document.addEventListener('DOMContentLoaded', function () {
         // The card field is an iframe served by Stripe, so it cannot read the
         // site's CSS. The font is loaded into the iframe here, and the colours
         // repeat the ink, ink tint and blood values from static/css/tokens.css.
+        // The font file is self-hosted (issue #154). The template gives its
+        // hashed path, and Stripe needs an absolute URL. WhiteNoise sends
+        // Access-Control-Allow-Origin: * so the iframe may fetch it.
+        let fontPath = document.getElementById('card-element').dataset.fontSrc;
+        let fontUrl = new URL(fontPath, window.location.href).href;
         let elements = stripe.elements({
             fonts: [{
-                cssSrc: 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap'
+                family: 'Archivo',
+                src: 'url(' + fontUrl + ')',
+                weight: '400'
             }]
         });
         let style = {

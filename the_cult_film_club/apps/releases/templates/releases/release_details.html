@@ -1,13 +1,25 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load release_images %}
+{% load static seo release_images %}
 
-{% block extra_meta %}
-<meta name="description"
-  content="{{ release.title }}{% if release.director %}, directed by {{ release.director }}{% endif %}, {{ release.release_date|date:'Y' }}. Edition, packaging, censorship history and special features. Buy it or save it to your Collector's Vault.">
-{% endblock %}
+{% comment %}
+  Issue #148. Google cuts a description after 160 characters, and the
+  old fixed tail pushed 38 releases past that. The shorter tail keeps the
+  longest real case at 148. fit_description still cuts at the last whole
+  word, for a title or director long enough to fill the limit alone.
 
-{% block extra_title %}{{ release.title }}{% if release.edition %}, {{ release.edition }}{% endif %}{% endblock %}
+  The title puts the film first and drops the edition, so all but one
+  release stays inside 60 characters. The edition moves to og:title,
+  where a shared link has room for it.
+{% endcomment %}
+{% block meta_description %}{% filter fit_description %}{{ release.title }}{% if release.director %}, directed by {{ release.director }}{% endif %}, {{ release.release_date|date:"Y" }}. Edition, packaging, censorship history and special features.{% endfilter %}{% endblock %}
+
+{% block full_title %}{{ release.title }} | The Cult Film Club{% endblock %}
+
+{% block og_type %}product{% endblock %}
+
+{% block og_title %}{{ release.title }}{% if release.edition %}, {{ release.edition }}{% endif %}{% endblock %}
+
+{% block og_image %}{% with image=release.featured_image %}{% if image %}{{ image.image.url }}{% else %}{% default_share_image %}{% endif %}{% endwith %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/releases.css' %}">

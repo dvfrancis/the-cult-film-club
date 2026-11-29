@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 {% load release_images %}
+{% block meta_description %}Manage your profile, addresses, order history, and wishlist on The Cult Film Club. Update your photo, add or edit addresses, view past orders, and manage your wishlist items.{% endblock %}
+
 {% block extra_meta %}
-<meta name="description"
-    content="Manage your profile, addresses, order history, and wishlist on The Cult Film Club. Update your photo, add or edit addresses, view past orders, and manage your wishlist items.">
 <meta name="keywords"
     content="User Profile, Account Management, Addresses, Order History, Wishlist, Update Photo, Edit Address, The Cult Film Club">
 {% endblock %}
@@ -47,7 +47,7 @@
       <section class="profile__section" aria-labelledby="orders-title">
         <h2 class="section__title" id="orders-title">Order history</h2>
         {% if orders %}
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="orders-title">
           <table class="table profile__orders">
             <thead>
               <tr>

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block meta_description %}Confirm deletion of the discount code '{{ code.code }}'. This action cannot be undone.{% endblock %}
+
 {% block extra_meta %}
-<meta name="description"
-    content="Confirm deletion of the discount code '{{ code.code }}'. This action cannot be undone.">
 <meta name="keywords" content="delete discount code, confirm deletion, discount management, The Cult Film Club">
 {% endblock %}
 

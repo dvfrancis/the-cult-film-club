@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block meta_description %}Order confirmation for your recent purchase at The Cult Film Club. Your order number is {{ order.order_number }}.{% endblock %}
+
 {% block extra_meta %}
-<meta name="description"
-    content="Order confirmation for your recent purchase at The Cult Film Club. Your order number is {{ order.order_number }}.">
 <meta name="keywords" content="order confirmation, The Cult Film Club, cult cinema, physical media, film order">
 {% endblock %}
 

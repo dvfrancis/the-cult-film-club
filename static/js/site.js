@@ -3,7 +3,8 @@
 // - Header menus (Explore, Account): disclosure buttons with
 //   [data-menu-toggle] and aria-controls pointing at the menu list.
 // - Message toasts: [data-toast] elements dismiss after a delay, pause
-//   while hovered or focused, and close from [data-toast-close].
+//   while hovered or focused, and close from [data-toast-close]. Error
+//   and warning toasts do not dismiss on a timer.
 // - window.CultFilmClub.toast(level, text) adds a toast from script.
 //   base.js uses it when a checkout request fails.
 //
@@ -134,8 +135,16 @@
     var hasDetail = toast.querySelector(".toast__basket");
     var wait = hasDetail ? DELAY_LONG : DELAY;
     var timer = null;
+    // Errors and warnings stay until the reader closes them, so a message
+    // such as a failed payment never vanishes unread (WCAG 2.2.1).
+    var stays =
+      toast.classList.contains("toast--error") ||
+      toast.classList.contains("toast--warning");
 
     function start() {
+      if (stays) {
+        return;
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
         removeToast(toast);

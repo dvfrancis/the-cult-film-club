@@ -76,13 +76,14 @@ class SitemapTests(TestCase):
         response = self.client.get("/sitemap.xml")
         self.assertContains(response, "https://testserver/privacy/")
 
-    def test_the_sitemap_ignores_the_stale_site_record(self):
+    def test_the_sitemap_ignores_the_site_record(self):
         """
-        Site 1 still holds the Railway domain. The sitemap must use the
-        request's host instead.
+        The sitemap uses the request's host, never the Site record. The
+        test database runs home.0002, so Site 1 holds the live domain, and
+        a sitemap that read the record would name it.
         """
         response = self.client.get("/sitemap.xml")
-        self.assertNotContains(response, "railway.app")
+        self.assertNotContains(response, "cultfilmclub.dominicfrancis.co.uk")
 
 
 class RobotsTxtTests(TestCase):

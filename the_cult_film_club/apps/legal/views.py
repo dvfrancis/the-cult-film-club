@@ -17,11 +17,10 @@ def sitemap(request):
     Render /sitemap.xml with addresses built from the request's own host.
 
     Django's stock sitemap view takes its domain from the Sites framework,
-    and Site 1 still holds thecultfilmclub.up.railway.app from the Railway
-    era. That record belongs to the home app's migration, so rather than
-    rewrite it from here, the domain comes from the Host header. That is
-    safe because ALLOWED_HOSTS rejects any host it does not list before a
-    view runs, and it means each environment lists its own addresses.
+    which holds one domain for every environment. Here the domain comes
+    from the Host header instead, so local, staging and live each list
+    their own addresses. That is safe because ALLOWED_HOSTS rejects any
+    host it does not list before a view runs.
 
     The protocol is fixed to https on each sitemap class. Behind nginx the
     request Django sees can look like plain HTTP, and production only

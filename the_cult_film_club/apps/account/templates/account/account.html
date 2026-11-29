@@ -7,268 +7,310 @@
     content="User Profile, Account Management, Addresses, Order History, Wishlist, Update Photo, Edit Address, The Cult Film Club">
 {% endblock %}
 {% block extra_title %}User Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container header-container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white">
+{% comment %}
+  Destructive buttons and forms carry data-confirm; account.js asks
+  before they submit. Selects with data-autosubmit submit their GET form
+  on change, and account.js hides their data-autosubmit-fallback button.
+{% endcomment %}
+<div class="page profile">
 
-                <!-- Profile Header -->
-                <div class="row mb-4">
-                    <div class="col-12 text-center">
-                        <h2 class="logo-font mb-1">
-                            {% if user_profile.user.get_full_name %}
-                            {{ user_profile.user.get_full_name }}
-                            {% else %}
-                            {{ user_profile.user.username }}
-                            {% endif %}'s Profile
-                        </h2>
-                        <p class="mb-2 text-muted small">{{ user.email }}</p>
-                        <div class="text-center mt-4">
-                            {% if user_profile.photograph %}
-                            <img src="{{ user_profile.photograph.url }}" alt="Profile Photo"
-                                class="profile-photo mb-3 rounded-circle shadow mb-4">
-                            {% else %}
-                            <div class="mb-3"><em>No photo uploaded.</em></div>
-                            {% endif %}
-
-                            <form method="post" enctype="multipart/form-data" class="mb-4">
-                                {% csrf_token %}
-                                <label for="{{ photo_form.photograph.id_for_label }}" class="form-label">
-                                    Upload your profile photo
-                                </label>
-                                {{ photo_form.photograph }}
-                                <div class="form-text text-muted mb-2">
-                                    Accepts BMP, JPG, GIF, PNG, WebP | Max size: 5MB
-                                </div>
-                                <button type="submit" name="update_photo" class="btn btn-success text-uppercase btn-sm">
-                                    Update Photo
-                                </button>
-                                <button type="submit" name="delete_photo"
-                                    class="btn btn-outline-black text-uppercase btn-sm">
-                                    Delete Photo
-                                </button>
-                            </form>
-
-                            {% if not user.is_superuser %}
-                            <form method="post"
-                                onsubmit="return confirm('Are you sure you want to delete your account, and all associated addresses, orders, and wishlists? This action is irreversible.');">
-                                {% csrf_token %}
-                                <button type="submit" name="delete_account" class="btn btn-danger text-uppercase w-25">
-                                    Delete Account
-                                </button>
-                            </form>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-
-                    <!-- Profile Sidebar -->
-                    <div class="col-12 col-lg-4 mb-4 mb-lg-0 border-end">
-                        <div>
-                            <h5 class="text-center mb-3">Addresses</h5>
-                            <form method="get" class="mb-2">
-                                <label for="address-select" class="form-label small">Select an address to edit:</label>
-                                <select name="address" id="address-select" class="form-select form-select-sm mb-2"
-                                    onchange="this.form.submit()">
-                                    <option value="new" {% if not selected_address %}selected{% endif %}>
-                                        Add an address
-                                    </option>
-                                    {% for address in addresses %}
-                                    <option value="{{ address.id }}"
-                                        {% if selected_address and address.id == selected_address.id %}selected{% endif %}>
-                                        {{ address.label }} - {{ address.city }}, {{ address.postcode }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </form>
-                            <form method="post" class="mb-2">
-                                {% csrf_token %}
-                                {{ address_form|crispy }}
-                                <input type="hidden" name="address" value="{{ selected_address.id|default:'' }}">
-                                <div class="d-flex w-100 gap-2" role="group">
-                                    <span data-bs-toggle="tooltip" title="Select 'Add an address' to enable this button"
-                                        class="flex-fill">
-                                        <button type="submit" name="add_address"
-                                            class="btn btn-outline-black text-uppercase w-100"
-                                            {% if selected_address %}disabled{% endif %}>Add
-                                        </button>
-                                    </span>
-                                    <button type="submit" name="update_address"
-                                        class="btn btn-outline-black text-uppercase flex-fill"
-                                        {% if not selected_address %}disabled{% endif %}>
-                                        Update
-                                    </button>
-                                    <button type="submit" name="delete_address"
-                                        class="btn btn-outline-black text-uppercase flex-fill"
-                                        {% if not selected_address %}disabled{% endif %}
-                                        onclick="return confirm('Are you sure you want to delete this address?');">
-                                        Delete
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Main Content -->
-                    <div class="col-12 col-lg-8">
-                        <!-- Order History Section -->
-                        <div>
-                            <h4 class="text-center account-header mb-3">Order History</h4>
-                            {% if orders %}
-                            <ul class="list-group gap-3 list-unstyled">
-                                {% for order in orders %}
-                                <li class="list-group-item">
-                                    <a href="{% url 'order_detail' order.order_number %}" class="fw-bold mt-4">
-                                        Order #{{ order.id }}</a> placed on {{ order.date }}
-                                    <ul class="mt-3">
-                                        {% for item in order.lineitems.all %}
-                                        <li>{{ item.release.title }} ({{ item.quantity }})</li>
-                                        {% endfor %}
-                                    </ul>
-                                    <div class="fw-bold text-end mb-3">Total: £{{ order.total }}</div>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                            {% else %}
-                            <p class="text-muted">No orders found.</p>
-                            {% endif %}
-                        </div>
-
-                        <!-- Wishlist Section -->
-                        <h4 class="text-center account-header mt-3 mb-2">Wishlists</h4>
-                        <div class="mb-2">
-
-                            <!-- Wishlist Selector -->
-                            <form method="get" class="mb-3">
-                                <label for="wishlist-select" class="form-label">Select wishlist:</label>
-                                <select name="wishlist" id="wishlist-select" class="form-select"
-                                    onchange="this.form.submit()">
-                                    {% if wishlists %}
-                                    {% for wl in wishlists %}
-                                    <option value="{{ wl.id }}"
-                                        {% if selected_wishlist and wl.id == selected_wishlist.id %}selected{% endif %}>
-                                        {{ wl.name }}
-                                    </option>
-                                    {% endfor %}
-                                    {% else %}
-                                    <option disabled selected>You have no wishlists</option>
-                                    {% endif %}
-                                </select>
-                            </form>
-                            {% if selected_wishlist %}
-                            <div class="text-end mb-3">
-                                <form method="post"
-                                    onsubmit="return confirm('Delete this wishlist and all its items?');">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="wishlist" value="{{ selected_wishlist.id }}">
-                                    <button type="submit" name="delete_wishlist"
-                                        class="btn btn-outline-black text-uppercase">
-                                        Delete
-                                    </button>
-                                </form>
-                            </div>
-                            {% endif %}
-                            <!-- Wishlist Items -->
-                            {% if wishlist_items %}
-                            <ul class="list-group wishlist-list gap-3">
-                                {% for item in wishlist_items %}
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>{{ item.title.title }}</strong>
-                                        <span class="badge bg-secondary ms-1">{{ item.priority }} priority</span>
-                                        <div class="small text-muted">{{ item.notes|default_if_none:"No notes"|safe }}
-                                        </div>
-                                    </div>
-                                    <div class="wishlist-actions d-flex flex-column align-items-end ms-3">
-                                        <a href="{% url 'user_profile' %}?wishlist={{ selected_wishlist.id }}&edit_item={{ item.id }}"
-                                            class="btn btn-outline-primary btn-sm text-uppercase mt-2 mb-2">Edit</a>
-                                        {% if item.title.copies_available > 0 %}
-                                        <form method="post" action="{% url 'add_to_cart' item.title.id %}"
-                                            class="w-100 mb-2">
-                                            {% csrf_token %}
-                                            <label for="quantity-{{ item.id }}" class="form-label visually-hidden">
-                                                Quantity for {{ item.title.title }}
-                                            </label>
-                                            <input type="number" name="quantity" value="1" min="1"
-                                                max="{{ item.title.copies_available }}" id="quantity-{{ item.id }}"
-                                                class="form-control form-control-sm wishlist-qty-input"
-                                                aria-label="Quantity for {{ item.title.title }}">
-                                            <input type="hidden" name="redirect_url" value="{{ request.path }}">
-                                            <span
-                                                class="text-muted small d-block text-end mt-2 mb-1 wishlist-qty-label">
-                                                {{ item.title.copies_available }} avail
-                                            </span>
-                                            <button type="submit"
-                                                class="btn btn-success wishlist-action-btn text-uppercase mt-3 w-100">Buy</button>
-                                        </form>
-                                        {% else %}
-                                        <span class="out-of-stock-btn mb-2">Out of Stock</span>
-                                        {% endif %} <form method="post" class="w-100">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="wishlist" value="{{ selected_wishlist.id }}">
-                                            <button type="submit" name="remove_item" value="{{ item.id }}"
-                                                class="btn btn-outline-black wishlist-action-btn text-uppercase mb-2 w-100">Remove</button>
-                                        </form>
-                                    </div>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                            {% else %}
-                            <p class="text-center text-muted mt-4 mb-3">You have no items in this wishlist</p>
-                            {% endif %}
-                        </div>
-                        <!-- Create/Delete Wishlist -->
-                        <h5 class="text-center mt-3 mb-3">Create / Delete Wishlists</h5>
-                        <div class="d-flex flex-column flex-md-row gap-2 mb-4 align-items-stretch">
-                            <div class="flex-grow-1">
-                                <form method="post" class="d-flex gap-2">
-                                    {% csrf_token %}
-                                    <input type="text" name="wishlist_name" class="form-control"
-                                        placeholder="New Wishlist Name" aria-label="New Wishlist Name" required>
-                                    <button type="submit" name="create_wishlist" class="btn btn-success text-uppercase">
-                                        Create
-                                    </button>
-                                </form>
-                            </div>
-
-                        </div>
-                        <!-- Edit Wishlist Item Form -->
-                        {% if edit_mode %}
-                        <div class="card p-3 mb-4">
-                            <h5 class="text-center mt-2 mb-2">Edit {{ edit_item.title.title }}</h5>
-                            <form method="post" novalidate>
-                                {% csrf_token %}
-                                <input type="hidden" name="edit_item" value="{{ edit_item.id }}">
-                                {{ edit_form|crispy }}
-                                <div class="d-flex gap-2">
-                                    <button type="submit" class="btn btn-success text-uppercase">Save</button>
-                                    <a href="{% url 'user_profile' %}?wishlist={{ selected_wishlist.id }}"
-                                        class="btn btn-outline-black text-uppercase">Cancel</a>
-                                </div>
-                            </form>
-                        </div>
-                        {% else %}
-                        <!-- Add Wishlist Item Form -->
-                        <div class="mb-3">
-                            <h5 class="text-center mt-3 mb-2">Add Wishlist Item</h5>
-                            <form method="post" class="wishlist-form">
-                                {% csrf_token %}
-                                {{ form|crispy }}
-                                <input type="hidden" name="wishlist" value="{{ selected_wishlist.id }}">
-                                <div class="d-flex justify-content-end">
-                                    <button type="submit" name="add_item"
-                                        class="btn btn-success mt-2 d-block mx-end w-25 text-uppercase">Add</button>
-                                </div>
-                            </form>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
+  <header class="page__head profile__head">
+    <div class="profile__who">
+      {% if user_profile.photograph %}
+      <img class="profile__photo" src="{{ user_profile.photograph.url }}" alt="Your profile photo" width="160" height="160">
+      {% endif %}
+      <div>
+        <h1 class="page__title">
+          {% if user_profile.user.get_full_name %}{{ user_profile.user.get_full_name }}{% else %}{{ user_profile.user.username }}{% endif %}'s profile
+        </h1>
+        <p class="page__lede profile__email">{{ user.email }}</p>
+      </div>
     </div>
+    <ul class="profile__links">
+      <li><a class="link-quiet" href="{% url 'account_email' %}">Email addresses</a></li>
+      <li><a class="link-quiet" href="{% url 'account_change_password' %}">Change password</a></li>
+      <li><a class="link-quiet" href="{% url 'account_logout' %}">Log out</a></li>
+    </ul>
+  </header>
+
+  <div class="profile__layout">
+
+    <div class="profile__main">
+
+      <section class="profile__section" aria-labelledby="orders-title">
+        <h2 class="section__title" id="orders-title">Order history</h2>
+        {% if orders %}
+        <div class="table-wrap">
+          <table class="table profile__orders">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Placed</th>
+                <th scope="col">Releases</th>
+                <th scope="col" class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+              <tr>
+                <th scope="row">
+                  <a href="{% url 'order_detail' order.order_number %}">Order #{{ order.id }}</a>
+                </th>
+                <td>{{ order.date|date:"j M Y, H:i" }}</td>
+                <td>
+                  <ul class="profile__lines">
+                    {% for item in order.lineitems.all %}
+                    <li>{{ item.release.title }} <span class="profile__qty">&times;{{ item.quantity }}</span></li>
+                    {% endfor %}
+                  </ul>
+                </td>
+                <td class="num">£{{ order.total }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty">
+          <h3>No orders yet</h3>
+          <p>When you buy a release, the order and its receipt live here.</p>
+          <a class="btn btn--ink" href="{% url 'releases' %}">Browse the catalogue</a>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="profile__section" aria-labelledby="vault-title">
+        <div class="profile__section-head">
+          <h2 class="section__title" id="vault-title">The Collector's Vault</h2>
+          <p class="profile__section-lede">Your wishlists. Save a release now and come back for it when the budget allows.</p>
+        </div>
+
+        <div class="vault__bar">
+          <form method="get" class="vault__pick">
+            <label for="wishlist-select" class="field__label">Wishlist</label>
+            <div class="vault__pick-row">
+              <select name="wishlist" id="wishlist-select" class="field__input" data-autosubmit>
+                {% if wishlists %}
+                {% for wl in wishlists %}
+                <option value="{{ wl.id }}"
+                  {% if selected_wishlist and wl.id == selected_wishlist.id %}selected{% endif %}>
+                  {{ wl.name }}
+                </option>
+                {% endfor %}
+                {% else %}
+                <option disabled selected>You have no wishlists</option>
+                {% endif %}
+              </select>
+              <button type="submit" class="btn btn--line" data-autosubmit-fallback>Show</button>
+            </div>
+          </form>
+
+          {% if selected_wishlist %}
+          <form method="post" class="vault__delete" data-confirm="Delete the wishlist &quot;{{ selected_wishlist.name }}&quot; and all its items? This cannot be undone.">
+            {% csrf_token %}
+            <input type="hidden" name="wishlist" value="{{ selected_wishlist.id }}">
+            <button type="submit" name="delete_wishlist" class="btn btn--line">
+              Delete this wishlist
+            </button>
+          </form>
+          {% endif %}
+
+          <form method="post" class="vault__create">
+            {% csrf_token %}
+            <label for="wishlist-name" class="field__label">New wishlist</label>
+            <div class="vault__pick-row">
+              <input type="text" name="wishlist_name" id="wishlist-name" class="field__input"
+                placeholder="For example, Christmas list" required maxlength="100">
+              <button type="submit" name="create_wishlist" class="btn btn--ink">Create</button>
+            </div>
+          </form>
+        </div>
+
+        {% if wishlist_items %}
+        <ul class="hb-grid vault__grid">
+          {% for item in wishlist_items %}
+          {% with release=item.title %}
+          <li class="hb vault__item">
+            {% with image=release.featured_image %}
+            <a class="hb__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
+              <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+                   alt="{{ release.title }} cover" width="500" height="627" loading="lazy">
+            </a>
+            {% endwith %}
+            <h3 class="hb__title"><a href="{% url 'release_details' release.id %}">{{ release.title }}</a></h3>
+            <p class="hb__edition vault__priority">{{ item.priority }} priority</p>
+            <div class="hb__credit vault__notes">{{ item.notes|default_if_none:"No notes"|safe }}</div>
+
+            <div class="vault__actions">
+              {% if release.copies_available > 0 %}
+              <form method="post" action="{% url 'add_to_cart' release.id %}" class="vault__buy">
+                {% csrf_token %}
+                <div class="vault__buy-row">
+                  <span class="hb__price">£{{ release.price }}</span>
+                  <label for="quantity-{{ item.id }}" class="vh">Quantity for {{ release.title }}</label>
+                  <input type="number" name="quantity" value="1" min="1"
+                    max="{{ release.copies_available }}" id="quantity-{{ item.id }}"
+                    class="field__input vault__qty" aria-describedby="avail-{{ item.id }}">
+                </div>
+                <p class="vault__avail" id="avail-{{ item.id }}">{{ release.copies_available }} available</p>
+                <input type="hidden" name="redirect_url" value="{{ request.path }}">
+                <button type="submit" class="btn btn--red btn--small btn--block">
+                  Add to basket<span class="vh">: {{ release.title }}</span>
+                </button>
+              </form>
+              {% else %}
+              <div class="vault__buy-row">
+                <span class="hb__price">£{{ release.price }}</span>
+                <span class="vault__out">Out of stock</span>
+              </div>
+              {% endif %}
+              <div class="vault__minor">
+                <a href="{% url 'user_profile' %}?wishlist={{ selected_wishlist.id }}&amp;edit_item={{ item.id }}"
+                  class="btn btn--light btn--small">Edit<span class="vh">: {{ release.title }}</span></a>
+                <form method="post" data-confirm="Remove &quot;{{ release.title }}&quot; from this wishlist?">
+                  {% csrf_token %}
+                  <input type="hidden" name="wishlist" value="{{ selected_wishlist.id }}">
+                  <button type="submit" name="remove_item" value="{{ item.id }}"
+                    class="btn btn--light btn--small">Remove<span class="vh">: {{ release.title }}</span></button>
+                </form>
+              </div>
+            </div>
+          </li>
+          {% endwith %}
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty vault__empty">
+          {% if selected_wishlist %}
+          <h3>Nothing in this wishlist yet</h3>
+          <p>Add a release below, or use the wishlist button on any release page.</p>
+          {% else %}
+          <h3>No wishlists yet</h3>
+          <p>Name a wishlist above to start your vault.</p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if edit_mode %}
+        <div class="panel vault__form" id="edit-item">
+          <h3 class="vault__form-title">Edit {{ edit_item.title.title }}</h3>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="edit_item" value="{{ edit_item.id }}">
+            {{ edit_form|crispy }}
+            <div class="form-actions">
+              <button type="submit" class="btn btn--ink">Save</button>
+              <a href="{% url 'user_profile' %}?wishlist={{ selected_wishlist.id }}" class="btn btn--line">Cancel</a>
+            </div>
+          </form>
+        </div>
+        {% elif selected_wishlist %}
+        <div class="panel vault__form">
+          <h3 class="vault__form-title">Add to {{ selected_wishlist.name }}</h3>
+          <form method="post" class="wishlist-form">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <input type="hidden" name="wishlist" value="{{ selected_wishlist.id }}">
+            <div class="form-actions">
+              <button type="submit" name="add_item" class="btn btn--ink">Add to wishlist</button>
+            </div>
+          </form>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="profile__side" aria-label="Profile settings">
+
+      <section class="panel profile__panel" aria-labelledby="photo-title">
+        <h2 class="profile__panel-title" id="photo-title">Profile photo</h2>
+        {% if not user_profile.photograph %}
+        <p class="profile__none">No photo uploaded.</p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="field">
+            <label for="{{ photo_form.photograph.id_for_label }}" class="field__label">
+              Upload a new photo
+            </label>
+            {{ photo_form.photograph }}
+            <p class="field__hint" id="{{ photo_form.photograph.id_for_label }}_hint">
+              BMP, JPG, GIF, PNG or WebP, up to 5MB.
+            </p>
+          </div>
+          <div class="form-actions">
+            <button type="submit" name="update_photo" class="btn btn--ink btn--small">Update photo</button>
+            <button type="submit" name="delete_photo" class="btn btn--line btn--small">Delete photo</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel profile__panel" aria-labelledby="address-title">
+        <h2 class="profile__panel-title" id="address-title">Addresses</h2>
+        <form method="get" class="field">
+          <label for="address-select" class="field__label">Address to edit</label>
+          <div class="vault__pick-row">
+            <select name="address" id="address-select" class="field__input" data-autosubmit>
+              <option value="new" {% if not selected_address %}selected{% endif %}>
+                Add an address
+              </option>
+              {% for address in addresses %}
+              <option value="{{ address.id }}"
+                {% if selected_address and address.id == selected_address.id %}selected{% endif %}>
+                {{ address.label }}, {{ address.city }}, {{ address.postcode }}{% if address.default_address %} (default){% endif %}
+              </option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn--line" data-autosubmit-fallback>Open</button>
+          </div>
+        </form>
+        <form method="post">
+          {% csrf_token %}
+          {{ address_form|crispy }}
+          <input type="hidden" name="address" value="{{ selected_address.id|default:'' }}">
+          {% if selected_address %}
+          <p class="field__hint">To add a new address, choose "Add an address" above.</p>
+          {% endif %}
+          <div class="form-actions profile__address-actions">
+            {% if selected_address %}
+            <button type="submit" name="update_address" class="btn btn--ink btn--small">Update</button>
+            <button type="submit" name="delete_address" class="btn btn--line btn--small"
+              data-confirm="Delete this address? This cannot be undone.">Delete</button>
+            {% else %}
+            <button type="submit" name="add_address" class="btn btn--ink btn--small">Add address</button>
+            {% endif %}
+          </div>
+        </form>
+      </section>
+
+      {% if not user.is_superuser %}
+      <section class="panel profile__panel profile__danger" aria-labelledby="delete-title">
+        <h2 class="profile__panel-title" id="delete-title">Delete account</h2>
+        <details class="profile__disclose">
+          <summary>Delete my account</summary>
+          <p>This deletes your account and every address, order and wishlist on it. It cannot be undone.</p>
+          <form method="post"
+            data-confirm="Are you sure you want to delete your account, and all associated addresses, orders, and wishlists? This action is irreversible.">
+            {% csrf_token %}
+            <button type="submit" name="delete_account" class="btn btn--red btn--small">
+              Delete account permanently
+            </button>
+          </form>
+        </details>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
 </div>
+{% endblock %}
+
+{% block postloadjs %}
+{{ block.super }}
+<script src="{% static 'js/account.js' %}" defer></script>
 {% endblock %}

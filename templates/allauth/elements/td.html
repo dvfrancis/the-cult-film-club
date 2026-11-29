@@ -1,5 +1,5 @@
 {% load allauth %}
-<td {% if attrs.align %}align="{{ attrs.align }}"{% endif %}>
+<td{% if attrs.align == "right" %} class="num"{% endif %}>
     {% slot %}
     {% endslot %}
 </td>

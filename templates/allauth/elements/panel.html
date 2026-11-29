@@ -1,13 +1,13 @@
 {% load allauth %}
-<section>
-    <h2>
+<section class="auth__section">
+    <h2 class="auth__subtitle">
         {% slot title %}
         {% endslot %}
     </h2>
     {% slot body %}
     {% endslot %}
     {% if slots.actions %}
-        <ul>
+        <ul class="auth__actions">
             {% for action in slots.actions %}<li>{{ action }}</li>{% endfor %}
         </ul>
     {% endif %}

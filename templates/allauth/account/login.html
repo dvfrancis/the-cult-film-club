@@ -1,7 +1,6 @@
 {% extends "layouts/base.html" %}
 {% load i18n %}
 {% load allauth account %}
-{% load crispy_forms_tags %}
 {% block head_title %}
 {% trans "Sign In" %}
 {% endblock head_title %}
@@ -13,31 +12,26 @@
 {% endblock %}
 {% block extra_title %}Login{% endblock %}
 {% block inner_content %}
-<div class="d-flex align-items-center justify-content-center">
-    <div class="card p-4 auth-card shadow-lg border-0">
-        <div class="text-center mt-2">
-            <h1 class="logo-font mb-2">{% trans "Sign In" %}</h1>
-        </div>
-        {% if user.is_authenticated %}
-        {% include "account/snippets/already_logged_in.html" %}
-        {% endif %}
-        {% url 'account_signup' as signup_url %}
-        {% if not SOCIALACCOUNT_ONLY %}
-        <p class="text-center">
-            {% blocktranslate %}If you have not created an account yet, then please <a href="{{ signup_url }}">sign
-                up</a> first.{% endblocktranslate %}
-        </p>
-        <form method="post" action="{% url 'account_login' %}">
-            {% csrf_token %}
-            {{ form|crispy }}
-            {{ redirect_field }}
-            <button type="submit" class="btn text-uppercase w-100 mb-3 mt-3">{% trans "Sign In" %}</button>
-        </form>
-        {% endif %}
-        {% if SOCIALACCOUNT_ENABLED %}
-        <hr>
-        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
-        {% endif %}
+<h1 class="page__title auth__title">{% trans "Sign In" %}</h1>
+{% if user.is_authenticated %}
+{% include "account/snippets/already_logged_in.html" %}
+{% endif %}
+{% url 'account_signup' as signup_url %}
+{% if not SOCIALACCOUNT_ONLY %}
+<form class="auth__form" method="post" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    {{ form|crispy }}
+    {{ redirect_field }}
+    <div class="form-actions">
+        <button type="submit" class="btn btn--red btn--block">{% trans "Sign In" %}</button>
     </div>
-</div>
+</form>
+{% endif %}
+{% if SOCIALACCOUNT_ENABLED %}
+<hr class="auth__rule">
+{% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+{% endif %}
+<p class="auth__foot">
+    {% blocktranslate %}New to the club? <a href="{{ signup_url }}">Create an account</a> to keep a wishlist and check out faster.{% endblocktranslate %}
+</p>
 {% endblock inner_content %}

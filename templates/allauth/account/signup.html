@@ -1,6 +1,5 @@
 {% extends "layouts/base.html" %}
 {% load allauth i18n %}
-{% load crispy_forms_tags %}
 {% block head_title %}
 {% trans "Sign Up" %}
 {% endblock head_title %}
@@ -11,34 +10,62 @@
 {% endblock %}
 {% block extra_title %}Sign Up{% endblock %}
 {% block inner_content %}
-<div class="d-flex align-items-center justify-content-center mt-4">
-    <div class="card p-4 auth-card shadow-lg border-0">
-        <div class="text-center">
-            <h1 class="logo-font mb-2">{% trans "Sign Up" %}</h1>
+<h1 class="page__title auth__title">{% trans "Sign Up" %}</h1>
+<p class="auth__text">
+    {% blocktranslate %}Already have an account? Then please <a href="{{ login_url }}">sign in</a>.{% endblocktranslate %}
+</p>
+{% if not SOCIALACCOUNT_ONLY %}
+{% url 'account_signup' as action_url %}
+{% comment %}
+  multipart so the optional profile photo reaches AccountSignupForm.
+  Fields are grouped by hand; a field added to the form must be added
+  to one of the two groups below as well.
+{% endcomment %}
+<form class="auth__form" method="post" action="{{ action_url }}" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form|as_crispy_errors }}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+    <fieldset class="fieldset auth__group">
+        <legend class="auth__legend">{% trans "Your account" %}</legend>
+        <div class="auth__grid">
+            {{ form.email|as_crispy_field }}
+            {{ form.email2|as_crispy_field }}
+            {{ form.username|as_crispy_field }}
+            {{ form.password1|as_crispy_field }}
+            {{ form.password2|as_crispy_field }}
         </div>
-        <p class="text-center mb-4">
-            {% blocktranslate %}Already have an account? Then please <a href="{{ login_url }}">sign
-                in</a>.{% endblocktranslate %}
-        </p>
-        {% if not SOCIALACCOUNT_ONLY %}
-        {% url 'account_signup' as action_url %}
-        <form method="post" action="{{ action_url }}">
-            {% csrf_token %}
-            {{ form|crispy }}
-            {{ redirect_field }}
-            <button type="submit" class="btn black-btn text-uppercase w-100 mt-3">{% trans "Sign Up" %}</button>
-        </form>
-        {% endif %}
-        {% if PASSKEY_SIGNUP_ENABLED %}
-        <hr>
-        <a href="{{ signup_by_passkey_url }}" class="btn btn-outline-black w-100 mt-3">
-            {% trans "Sign up using a passkey" %}
-        </a>
-        {% endif %}
-        {% if SOCIALACCOUNT_ENABLED %}
-        <hr>
-        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
-        {% endif %}
+        {{ form.photograph|as_crispy_field }}
+    </fieldset>
+
+    <fieldset class="fieldset auth__group">
+        <legend class="auth__legend">{% trans "Delivery address" %}</legend>
+        <p class="field__hint auth__group-hint">{% trans "This becomes your default address at checkout. You can change it later in your profile." %}</p>
+        <div class="auth__grid">
+            {{ form.first_line|as_crispy_field }}
+            {{ form.second_line|as_crispy_field }}
+            {{ form.city|as_crispy_field }}
+            {{ form.county|as_crispy_field }}
+            {{ form.postcode|as_crispy_field }}
+            {{ form.country|as_crispy_field }}
+            {{ form.phone_number|as_crispy_field }}
+        </div>
+    </fieldset>
+
+    {{ redirect_field }}
+    <div class="form-actions">
+        <button type="submit" class="btn btn--red btn--block">{% trans "Sign Up" %}</button>
     </div>
-</div>
+</form>
+{% endif %}
+{% if PASSKEY_SIGNUP_ENABLED %}
+<hr class="auth__rule">
+<a href="{{ signup_by_passkey_url }}" class="btn btn--line btn--block">
+    {% trans "Sign up using a passkey" %}
+</a>
+{% endif %}
+{% if SOCIALACCOUNT_ENABLED %}
+<hr class="auth__rule">
+{% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+{% endif %}
 {% endblock inner_content %}

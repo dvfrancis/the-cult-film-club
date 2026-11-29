@@ -1,15 +1,28 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% comment %}
+  Shared frame for every allauth page: a narrow column with one ticket
+  panel. The h1 (elements/h1.html or .auth__title) prints the first
+  perforation; an .auth__foot block prints the tear-off stub.
+  Pages extend this through account/base_entrance.html or
+  account/base_manage.html, or directly as "layouts/base.html".
+{% endcomment %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+{% endblock %}
 
 {% block content %}
-    <div class="container header-container center-wrapper">
-        <div class="overlay"></div>
-        <div class="row">
-            <div class="col-12">
-                <div class="allauth-form-inner-content">
-                    {% block inner_content %}
-                    {% endblock %}
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="page page--narrow auth">
+  <div class="auth__ticket">
+    {% block inner_content %}
+    {% endblock %}
+  </div>
+</div>
+{% endblock %}
+
+{% block postloadjs %}
+{{ block.super }}
+<script src="{% static 'js/account.js' %}" defer></script>
 {% endblock %}

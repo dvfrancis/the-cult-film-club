@@ -1,9 +1,11 @@
 {% load allauth %}
-<details {% if attrs.open %}open{% endif %}>
+<details class="auth__details" {% if attrs.open %}open{% endif %}>
     <summary>
         {% slot summary %}
         {% endslot %}
     </summary>
-    {% slot body %}
-    {% endslot %}
+    <div class="auth__details-body">
+        {% slot body %}
+        {% endslot %}
+    </div>
 </details>

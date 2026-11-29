@@ -11,6 +11,16 @@
         <div class="card-body p-5">
                 <h2 class="logo-font mb-4 text-danger">Delete "{{ release.title }}"</h2>
                 <hr>
+                {% if order_count %}
+                <p class="mt-4 mb-5">
+                    This release is in {{ order_count }} order{{ order_count|pluralize }},
+                    so it cannot be deleted. Set its copies available to 0 to stop sales.
+                </p>
+                <a href="{% url 'edit_release' release.id %}"
+                    class="btn btn-outline-black btn-lg rounded-1 text-uppercase">
+                    Edit release
+                </a>
+                {% else %}
                 <p class="mt-4 mb-5">
                     Are you sure you want to delete this release?
                 </p>
@@ -24,6 +34,7 @@
                         Cancel
                     </a>
                 </form>
+                {% endif %}
             </div>
     </div>
 </div>

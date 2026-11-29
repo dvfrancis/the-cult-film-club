@@ -130,11 +130,16 @@ class OrderLineItem(models.Model):
         on_delete=models.CASCADE,
         related_name='lineitems'
     )
+    # PROTECT, not CASCADE. A cascade deleted every line that held the
+    # release, and the post_delete signal then recalculated each order's
+    # total, so deleting a release rewrote the history of past orders.
+    # The delete_release view catches the ProtectedError and tells staff to
+    # set copies_available to 0 instead. Changed in issue #144.
     release = models.ForeignKey(
         Releases,
         null=False,
         blank=False,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
     quantity = models.PositiveIntegerField(
         null=False,

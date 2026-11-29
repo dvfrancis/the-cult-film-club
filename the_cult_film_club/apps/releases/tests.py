@@ -158,3 +158,77 @@ class FeaturedImageTests(TestCase):
         self.assertTrue(
             image.image.url.startswith("https://media.cultfilmclub")
         )
+
+
+class DeleteReleaseTests(TestCase):
+    """
+    A release that any order holds cannot be deleted (issue #144).
+
+    Before, the delete cascaded to the order lines and the post_delete
+    signal recalculated each order's total, which rewrote past orders.
+    """
+
+    def setUp(self):
+        from uuid import uuid4
+
+        from the_cult_film_club.apps.cart.models import Order, OrderLineItem
+
+        self.staff = User.objects.create_superuser(
+            "staff", "staff@example.test", "test-only-password"
+        )
+        self.client.force_login(self.staff)
+        self.sold = make_release(title="Sold release", price="20.00")
+        self.unsold = make_release(title="Unsold release")
+        self.order = Order.objects.create(
+            full_name="Ada Lovelace",
+            email="ada@example.com",
+            phone_number="01234567890",
+            country="GB",
+            postcode="SW1A 1AA",
+            town_or_city="London",
+            street_address1="1 Example Street",
+            stripe_pid=f"pi_test_{uuid4().hex}",
+        )
+        OrderLineItem.objects.create(
+            order=self.order, release=self.sold, quantity=2
+        )
+        self.order.refresh_from_db()
+        self.total_before = self.order.total
+
+    def delete_url(self, release):
+        return reverse("delete_release", args=[release.id])
+
+    def test_a_sold_release_is_kept_with_its_order_lines(self):
+        response = self.client.post(self.delete_url(self.sold))
+
+        self.assertRedirects(
+            response, reverse("edit_release", args=[self.sold.id]),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(Releases.objects.filter(pk=self.sold.pk).exists())
+        self.assertEqual(self.order.lineitems.count(), 1)
+
+    def test_a_refused_delete_leaves_the_order_total_unchanged(self):
+        self.client.post(self.delete_url(self.sold))
+
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.total, self.total_before)
+
+    def test_the_refusal_names_the_order_count(self):
+        response = self.client.post(self.delete_url(self.sold), follow=True)
+
+        self.assertContains(response, "is in 1 order, so it cannot be")
+
+    def test_the_confirm_page_warns_before_the_post(self):
+        response = self.client.get(self.delete_url(self.sold))
+
+        self.assertEqual(response.context["order_count"], 1)
+
+    def test_a_release_with_no_orders_is_deleted(self):
+        response = self.client.post(self.delete_url(self.unsold))
+
+        self.assertRedirects(
+            response, reverse("product_management"),
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(Releases.objects.filter(pk=self.unsold.pk).exists())

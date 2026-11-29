@@ -12,9 +12,11 @@ from django.utils.safestring import mark_safe
 from the_cult_film_club.apps.releases.models import Releases, Rating, Images
 from the_cult_film_club.apps.account.models import Wishlist, WishlistItem
 from the_cult_film_club.apps.account.forms import WishlistItemForm
+from the_cult_film_club.apps.cart.models import Order
 from .forms import ReleaseForm, ReleaseEditForm, ImageForm, RatingForm
 from functools import wraps
 from django.core.exceptions import PermissionDenied
+from django.db.models import ProtectedError
 from django.contrib.auth.views import redirect_to_login
 
 
@@ -375,14 +377,29 @@ def delete_release(request, release_id: int):
     Delete a release after confirmation.
     """
     release = get_object_or_404(Releases, pk=release_id)
+    order_count = (
+        Order.objects.filter(lineitems__release=release).distinct().count()
+    )
     if request.method == 'POST':
-        release.delete()
+        # OrderLineItem.release is PROTECT (issue #144), so a release that
+        # any order holds cannot be deleted. Deleting it used to remove the
+        # order lines and recalculate past order totals.
+        try:
+            release.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                f'"{release.title}" is in {order_count} '
+                f'order{"" if order_count == 1 else "s"}, so it cannot be '
+                f'deleted. Set its copies available to 0 to stop sales.'
+            )
+            return redirect('edit_release', release_id=release.id)
         messages.success(request, "Release deleted successfully")
         return redirect('product_management')
     return render(
         request,
         'releases/delete_release.html',
-        {'release': release}
+        {'release': release, 'order_count': order_count}
     )
 
 

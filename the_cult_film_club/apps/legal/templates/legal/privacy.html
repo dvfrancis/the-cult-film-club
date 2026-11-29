@@ -1,15 +1,41 @@
 {% extends "base.html" %}
+{% load static %}
 {% block extra_meta %}
 <meta name="description"
     content="How The Cult Film Club collects, uses and protects your personal data, and the cookies the site sets.">
 {% endblock %}
 {% block extra_title %}Privacy policy{% endblock %}
-{% block content %}
-<article class="prose">
-    <h1>Privacy policy</h1>
-    <p>Last updated: 29 November 2026</p>
 
-    <h2>Who we are</h2>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/content.css' %}">
+{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Privacy policy</h1>
+    <p class="page__lede">Last updated: 29 November 2026</p>
+  </header>
+
+  <div class="read read--contents-first">
+    <nav class="read__aside contents" aria-labelledby="contents-title">
+      <h2 class="contents__title" id="contents-title">On this page</h2>
+      <ul>
+          <li><a href="#who-we-are">Who we are</a></li>
+          <li><a href="#what-we-collect">What we collect and why</a></li>
+          <li><a href="#payments">Payments</a></li>
+          <li><a href="#processors">Who else handles your data</a></li>
+          <li><a href="#cookies">Cookies</a></li>
+          <li><a href="#google-analytics">Google Analytics</a></li>
+          <li><a href="#retention">How long we keep data</a></li>
+          <li><a href="#your-rights">Your rights</a></li>
+          <li><a href="#complaints">Complaints</a></li>
+          <li><a href="#changes">Changes to this policy</a></li>
+      </ul>
+    </nav>
+
+<article class="read__body prose">
+
+    <h2 id="who-we-are">Who we are</h2>
     <p>
         The Cult Film Club is an example shop built as a portfolio project.
         It is not a trading business. The site still handles real personal
@@ -22,7 +48,7 @@
         published for this.
     </p>
 
-    <h2>What we collect and why</h2>
+    <h2 id="what-we-collect">What we collect and why</h2>
     <p>
         UK data protection law asks for a lawful basis for each use of your
         data. The basis for each item is given with it.
@@ -110,7 +136,7 @@
     </p>
     <p>Lawful basis: consent.</p>
 
-    <h2>Payments</h2>
+    <h2 id="payments">Payments</h2>
     <p>
         Payments are handled by Stripe. Your card details go straight from
         your browser to Stripe and are never sent to or stored on this site.
@@ -122,7 +148,7 @@
         what it does with the data.
     </p>
 
-    <h2>Who else handles your data</h2>
+    <h2 id="processors">Who else handles your data</h2>
     <p>These services process data on our behalf:</p>
     <ul>
         <li>
@@ -145,13 +171,14 @@
     </ul>
     <p>We do not sell your data or share it for advertising.</p>
 
-    <h2>Cookies</h2>
+    <h2 id="cookies">Cookies</h2>
     <p>
         A cookie is a small file a website stores in your browser. Strictly
         necessary cookies are set without asking, because the site cannot
         work without them. Analytics cookies are set only after you agree.
     </p>
-    <table>
+    <div class="table-wrap">
+    <table class="table table--stack">
         <caption>Cookies used on this site</caption>
         <thead>
             <tr>
@@ -164,67 +191,68 @@
         </thead>
         <tbody>
             <tr>
-                <td>sessionid</td>
-                <td>This site</td>
-                <td>
+                <td data-label="Name">sessionid</td>
+                <td data-label="Set by">This site</td>
+                <td data-label="Purpose">
                     Keeps you signed in and remembers your basket and any
                     on-screen messages between pages.
                 </td>
-                <td>2 weeks</td>
-                <td>Strictly necessary</td>
+                <td data-label="Lasts">2 weeks</td>
+                <td data-label="Type">Strictly necessary</td>
             </tr>
             <tr>
-                <td>csrftoken</td>
-                <td>This site</td>
-                <td>
+                <td data-label="Name">csrftoken</td>
+                <td data-label="Set by">This site</td>
+                <td data-label="Purpose">
                     Protects forms against cross-site request forgery, where
                     another site tries to submit a form as you.
                 </td>
-                <td>1 year</td>
-                <td>Strictly necessary</td>
+                <td data-label="Lasts">1 year</td>
+                <td data-label="Type">Strictly necessary</td>
             </tr>
             <tr>
-                <td>cfc_consent</td>
-                <td>This site</td>
-                <td>
+                <td data-label="Name">cfc_consent</td>
+                <td data-label="Set by">This site</td>
+                <td data-label="Purpose">
                     Stores your analytics choice, as the value "granted" or
                     "denied", so the banner does not ask again.
                 </td>
-                <td>180 days</td>
-                <td>Strictly necessary</td>
+                <td data-label="Lasts">180 days</td>
+                <td data-label="Type">Strictly necessary</td>
             </tr>
             <tr>
-                <td>_ga</td>
-                <td>Google Analytics</td>
-                <td>Tells one visitor apart from another.</td>
-                <td>2 years</td>
-                <td>Analytics, only after consent</td>
+                <td data-label="Name">_ga</td>
+                <td data-label="Set by">Google Analytics</td>
+                <td data-label="Purpose">Tells one visitor apart from another.</td>
+                <td data-label="Lasts">2 years</td>
+                <td data-label="Type">Analytics, only after consent</td>
             </tr>
             <tr>
-                <td>_ga_&lt;container-id&gt;</td>
-                <td>Google Analytics</td>
-                <td>Keeps track of the current visit.</td>
-                <td>2 years</td>
-                <td>Analytics, only after consent</td>
+                <td data-label="Name">_ga_&lt;container-id&gt;</td>
+                <td data-label="Set by">Google Analytics</td>
+                <td data-label="Purpose">Keeps track of the current visit.</td>
+                <td data-label="Lasts">2 years</td>
+                <td data-label="Type">Analytics, only after consent</td>
             </tr>
             <tr>
-                <td>__stripe_mid, __stripe_sid</td>
-                <td>Stripe</td>
-                <td>
+                <td data-label="Name">__stripe_mid, __stripe_sid</td>
+                <td data-label="Set by">Stripe</td>
+                <td data-label="Purpose">
                     Fraud prevention during payment. Set on the checkout page
                     only.
                 </td>
-                <td>1 year (__stripe_mid), 30 minutes (__stripe_sid)</td>
-                <td>Strictly necessary</td>
+                <td data-label="Lasts">1 year (__stripe_mid), 30 minutes (__stripe_sid)</td>
+                <td data-label="Type">Strictly necessary</td>
             </tr>
         </tbody>
     </table>
+    </div>
     <p>
         Your basket and on-screen messages are stored in the site's database
         against your session, so they need no cookies of their own.
     </p>
 
-    <h2>Google Analytics</h2>
+    <h2 id="google-analytics">Google Analytics</h2>
     <p>
         Google Analytics does not load until you agree to analytics cookies
         on the cookie banner. If you decline, or make no choice, no analytics code runs and
@@ -242,7 +270,7 @@
         used. You can also delete them in your browser's settings.
     </p>
 
-    <h2>How long we keep data</h2>
+    <h2 id="retention">How long we keep data</h2>
     <ul>
         <li>
             Account details, your profile, saved addresses, wishlists,
@@ -265,7 +293,7 @@
         </li>
     </ul>
 
-    <h2>Your rights</h2>
+    <h2 id="your-rights">Your rights</h2>
     <p>Under UK data protection law you have the right to:</p>
     <ul>
         <li>ask for a copy of the data we hold about you (access)</li>
@@ -286,7 +314,7 @@
         these. We will answer within one month.
     </p>
 
-    <h2>Complaints</h2>
+    <h2 id="complaints">Complaints</h2>
     <p>
         If you are unhappy with how your data is handled, you can complain to
         the Information Commissioner's Office (ICO), the UK regulator, at
@@ -294,10 +322,12 @@
         to put things right first, so please contact us before you do.
     </p>
 
-    <h2>Changes to this policy</h2>
+    <h2 id="changes">Changes to this policy</h2>
     <p>
         If this policy changes, the new version will appear on this page with
         a new date at the top.
     </p>
 </article>
+  </div>
+</div>
 {% endblock %}

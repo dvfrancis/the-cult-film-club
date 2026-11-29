@@ -1,37 +1,30 @@
 {% extends 'base.html' %}
-
 {% load static %}
 
-{% block head %}
-
-{% endblock %}
 {% block extra_meta %}
-<meta name="description"
-    content="The page you're looking for does not exist. Rewind the past, and Collect the Future with The Cult Film Club.">
-<meta name="keywords"
-    content="404 Error, Page Not Found, Page Not Loading, Website Error, The Cult Film Club Technical Support">
+<meta name="description" content="The page you asked for is not here. Return to The Cult Film Club home page or browse the films.">
+<meta name="keywords" content="404 Error, Page Not Found, The Cult Film Club">
+<meta name="robots" content="noindex">
 {% endblock %}
 
-{% block extra_title %}Page Not Found{% endblock %}
+{% block extra_title %}Page not found{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/content.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="header-container form-container container center-wrapper text-center">
-    <div class="card shadow-lg border-0 rounded-3">
-        <div class="card-body p-5">
-            <h1 class="mb-3">That Page Seems To Be Missing</h1>
-            <p class="mb-4">
-                It looks like the page you're searching for doesn't exist or has moved.<br><br>
-                Return to The Cult Film Club homepage and explore our latest film releases instead.
-            </p>
-            <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
-                <a href="{% url 'home' %}" class="btn btn-success rounded-1 px-4 py-2" aria-label="Return to the home page">
-                    Home
-                </a>
-                <a href="javascript:history.back()" class="btn btn-outline-black rounded-1 px-4 py-2">
-                    Go Back
-                </a>
-            </div>
-        </div>
+<div class="reel-page">
+  <section class="reel" aria-labelledby="reel-title">
+    <div class="reel__frame halftone">
+      <p class="reel__code"><span class="vh">Error </span>404</p>
+      <h1 class="reel__title" id="reel-title">This reel is missing</h1>
+      <p class="reel__text">The page you asked for is not here. It may have moved, or the address may be wrong.</p>
+      <div class="form-actions">
+        <a class="btn btn--ink" href="{% url 'home' %}">Back to the home page</a>
+        <a class="btn btn--line" href="{% url 'releases' %}">Browse the films</a>
+      </div>
     </div>
+  </section>
 </div>
 {% endblock %}

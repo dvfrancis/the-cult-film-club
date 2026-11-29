@@ -1,38 +1,48 @@
-{% extends 'base.html' %}
+<!doctype html>
+{% comment %}
+  The 500 page stands alone on purpose. It does not extend base.html,
+  because the header, footer and toasts read the user, the session and
+  the basket, and any of those can be the thing that failed. It uses no
+  context variables, no url tags and no static tags. A static tag raises
+  when the manifest lacks an entry, so the stylesheets use plain paths;
+  collectstatic keeps the unhashed copies and WhiteNoise serves them.
+  The handler in urls.py still renders it with the request, so the
+  context processors, the basket one included, run before it.
+{% endcomment %}
+<html lang="en-GB">
 
-{% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17120f">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Something went wrong on The Cult Film Club. Return to the home page or browse the films.">
+  <title>The Cult Film Club | Server error</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=League+Gothic&amp;display=swap">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/content.css">
+  <link rel="icon" href="/static/favicon.ico">
+</head>
 
-{% block head %}
-{% endblock %}
-{% block extra_meta %}
-<meta name="description"
-    content="Oops! Something went wrong on our end. Rewind the past, and Collect the Future with The Cult Film Club.">
-<meta name="keywords"
-    content="500 Error, Server Issue, Page Not Loading, Website Error, The Cult Film Club Technical Support">
-{% endblock %}
-
-{% block extra_title %}Server Error{% endblock %}
-
-{% block content %}
-<div class="header-container form-container container center-wrapper text-center">
-    <div class="card shadow-lg border-0 rounded-3">
-        <div class="card-body p-5">
-            <h1 class="mb-3">Something Went Wrong On Our End</h1>
-            <p class="mb-4">
-                We're experiencing technical difficulties, but don't worry — we're working on fixing it!<br><br>
-                In the meantime, try refreshing the page or visiting The Cult Film Club homepage for more film
-                inspiration.
-            </p>
-            <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
-                <a href="{% url 'home' %}" class="btn btn-success rounded-1 px-4 py-2"
-                    aria-label="Return to the home page">
-                    Home
-                </a>
-                <a href="javascript:history.back()" class="btn btn-outline-black rounded-1 px-4 py-2">
-                    Go Back
-                </a>
-            </div>
+<body>
+  <main id="main" class="reel-page">
+    <section class="reel" aria-labelledby="reel-title">
+      <div class="reel__frame halftone">
+        <a class="reel-brand" href="/">The Cult Film Club</a>
+        <p class="reel__code"><span class="vh">Error </span>500</p>
+        <h1 class="reel__title" id="reel-title">The projector has jammed</h1>
+        <p class="reel__text">Something went wrong on our side. Try again in a minute.</p>
+        <div class="form-actions">
+          <a class="btn btn--ink" href="/">Back to the home page</a>
+          <a class="btn btn--line" href="/releases/">Browse the films</a>
         </div>
-    </div>
-</div>
-{% endblock %}
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>

@@ -2,7 +2,9 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.http import HttpResponseServerError
 from django.shortcuts import render
+from django.template import loader
 from django.core.exceptions import PermissionDenied, SuspiciousOperation
 
 
@@ -20,7 +22,12 @@ def custom_page_not_found(request, exception):
 
 
 def custom_server_error(request):
-    return render(request, "error_pages/server_error.html", status=500)
+    # Rendered without the request on purpose, so no context processor runs.
+    # The basket processor queries the database, and a 500 is often caused
+    # by the database. The template is standalone for the same reason: it
+    # does not extend base.html. Changed with the redesign in issue #106.
+    html = loader.render_to_string("error_pages/server_error.html")
+    return HttpResponseServerError(html)
 
 
 # Test error views (for development/debug only)

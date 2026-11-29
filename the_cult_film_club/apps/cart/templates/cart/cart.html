@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load release_images %}
 {% load cart_tools %}
 
 {% block meta_description %}View and manage your basket at The Cult Film Club. Update quantities, apply a discount code and go to checkout.{% endblock %}
@@ -36,8 +37,11 @@
         {% with release=item.release %}
         <li class="ticket">
           <a class="ticket__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
-            <img src="{% if release.featured_image %}{{ release.featured_image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+            {% with image=release.featured_image %}
+            <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+                 {% cover_srcset image "ticket" %}
                  alt="" width="500" height="627" loading="lazy">
+            {% endwith %}
           </a>
 
           <div class="ticket__info">

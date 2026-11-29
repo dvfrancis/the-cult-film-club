@@ -3,6 +3,14 @@
   each with title, url, align_left and release (None when the release
   is missing, which prints the banner unlinked). on_stock=True prints it
   on the cream stock instead of inside the red second feature.
+
+  srcset comes from home/views.py (issue #150). The sizes were measured
+  in Chrome from 360 to 1920 px wide, either side of the 900 px
+  breakpoint: 147 / 318 / 273 px at 390 / 768 / 1440 inside the second
+  feature. The keep banner in home/index.html measured 352 / 716 / 627.
+  The cream-stock layout prints only when the second feature is missing,
+  so its figure is an upper bound from the CSS (16rem auto-fit columns)
+  rather than a measurement.
 {% endcomment %}
 <ul class="support{% if on_stock %} support--stock{% endif %}">
   {% for banner in support_banners %}
@@ -15,7 +23,9 @@
       <span class="support__word" aria-hidden="true">{% cycle "and" "also" "with" %}</span>
       <span class="banner banner--small">
         <img class="banner__img{% if banner.align_left %} banner__img--left{% endif %}"
-             src="{{ banner.url }}" alt="" width="2808" height="1248" loading="lazy">
+             src="{{ banner.url }}" srcset="{{ banner.srcset }}"
+             sizes="{% if on_stock %}(max-width: 600px) calc(100vw - 32px), calc(50vw - 30px){% else %}(max-width: 900px) calc(45.7vw - 31px), calc(24.1vw - 70px){% endif %}"
+             alt="" width="2808" height="1248" loading="lazy">
       </span>
       <span class="support__name">{{ banner.title }}</span>
     {% if banner.release %}

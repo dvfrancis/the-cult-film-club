@@ -4,6 +4,8 @@ from django.db.models import Avg
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django_ckeditor_5.fields import CKEditor5Field
 
+from . import variants
+
 
 class Releases(models.Model):
     class Meta:
@@ -116,9 +118,33 @@ class Images(models.Model):
         blank=False,
         null=False
     )
+    # True once the WebP copies of this image exist (issue #150). Templates
+    # offer them in a srcset only then. See variants.py.
+    #
+    # db_default as well as default, so the column keeps a default in
+    # PostgreSQL. Code still running from before this field, during a
+    # deploy or after a rollback, inserts rows without it, and would
+    # otherwise break every upload with a NOT NULL error.
+    has_variants = models.BooleanField(default=False, db_default=False)
+
+    # The image name as loaded from the database, so save() can tell when
+    # the image was replaced. None on a new row, _UNKNOWN when the column
+    # was deferred.
+    _UNKNOWN = object()
+    _stored_image_name = None
 
     def __str__(self):
         return f"Image for {self.title.title}"
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        # The raw column value, read before FileDescriptor wraps it, so a
+        # deferred column is not loaded just to remember it.
+        instance._stored_image_name = instance.__dict__.get(
+            "image", cls._UNKNOWN
+        )
+        return instance
 
     def save(self, *args, **kwargs):
         # If this image is being set as featured,
@@ -128,4 +154,20 @@ class Images(models.Model):
                 title=self.title,
                 is_featured=True
             ).exclude(pk=self.pk).update(is_featured=False)
+
+        # A new file is being uploaded in this save. Assigning a key as a
+        # string, as the data migrations and tests do, uploads nothing, so
+        # there is nothing new to copy; make_image_variants covers those.
+        uploading = bool(self.image) and not self.image._committed
+        loaded = self._stored_image_name not in (None, self._UNKNOWN)
+        replaced = loaded and self.image.name != self._stored_image_name
+        if uploading or replaced:
+            # The copies belong to the old image. Clear the flag before
+            # the row is written so a page never pairs them with the new.
+            self.has_variants = False
+
         super().save(*args, **kwargs)
+        self._stored_image_name = self.image.name
+
+        if uploading and variants.can_have_variants(self):
+            variants.make_variants_and_flag(self)

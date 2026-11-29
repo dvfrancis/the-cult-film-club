@@ -4,10 +4,12 @@
   Expects `release` and `heading_id`. The add form posts the same fields
   as releases/release_details.html: quantity and redirect_url.
 {% endcomment %}
+{% load release_images %}
 {% with image=release.featured_image %}
 <div class="feature__body">
   <a class="feature__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
     <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+         {% cover_srcset image "feature" %}
          alt="{{ release.title }} cover" width="500" height="627">
   </a>
 

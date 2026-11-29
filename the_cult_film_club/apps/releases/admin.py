@@ -30,6 +30,9 @@ class ImageInline(admin.TabularInline):
     """Inline admin to manage Images related to a Release."""
     model = Images
     extra = 0
+    # Set only by the code that writes the WebP copies (issue #150). A tick
+    # by hand on a row with no copies would serve broken images.
+    readonly_fields = ("has_variants",)
 
 
 class RatingInline(admin.TabularInline):

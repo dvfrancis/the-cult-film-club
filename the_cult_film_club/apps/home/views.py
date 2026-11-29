@@ -34,6 +34,15 @@ SUPPORT_BANNERS = [
     },
 ]
 
+# Smaller WebP copies of each banner (issue #150), offered in a srcset with
+# the 2808 px original. They sit beside it as site/<banner key>-w800 and
+# site/<banner key>-w1600. They are uploaded by hand with admin credentials,
+# because the instance role cannot write site/, so the application never
+# makes them itself. Upload both for a new banner before it goes live: a
+# srcset entry with no file behind it shows a broken image.
+BANNER_VARIANT_WIDTHS = (800, 1600)
+BANNER_ORIGINAL_WIDTH = 2808
+
 ALSO_PLAYING_COUNT = 10
 
 # The newsletter coupon ticks this genre first, as the approved design does
@@ -71,12 +80,26 @@ def _pick(preferred_id, exclude_ids):
     )
 
 
+def _banner_srcset(image):
+    """The srcset for a banner: the copies, then the original."""
+    url = f"{settings.MEDIA_URL}{image}"
+    candidates = [
+        f"{url}-w{width} {width}w" for width in BANNER_VARIANT_WIDTHS
+    ]
+    candidates.append(f"{url} {BANNER_ORIGINAL_WIDTH}w")
+    return ", ".join(candidates)
+
+
 def _banner(banner, releases_by_id):
-    """Attach the release (or None) and the full image URL to a banner."""
+    """
+    Attach the release (or None), the full image URL and the srcset to a
+    banner.
+    """
     return {
         **banner,
         "release": releases_by_id.get(banner["release_id"]),
         "url": f"{settings.MEDIA_URL}{banner['image']}",
+        "srcset": _banner_srcset(banner["image"]),
     }
 
 

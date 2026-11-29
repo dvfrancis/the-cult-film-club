@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load release_images %}
 {% load cart_tools %}
 
 {% block meta_description %}Complete your order with The Cult Film Club. Fill out your details and payment information to finalize your purchase.{% endblock %}
@@ -86,8 +87,11 @@
           {% for item in purchases %}
           <li class="mini-line">
             <a class="mini-line__cover" href="{% url 'release_details' item.release.id %}" tabindex="-1" aria-hidden="true">
-              <img src="{% if item.release.featured_image %}{{ item.release.featured_image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+              {% with image=item.release.featured_image %}
+              <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+                   {% cover_srcset image "line" %}
                    alt="" width="500" height="627" loading="lazy">
+              {% endwith %}
             </a>
             <p class="mini-line__title">
               <a href="{% url 'release_details' item.release.id %}">{{ item.release.title }}</a>

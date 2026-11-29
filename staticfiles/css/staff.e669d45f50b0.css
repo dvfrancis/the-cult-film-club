@@ -1,0 +1,373 @@
+/*
+  Staff release tools: product management, edit and delete a release,
+  manage and edit images. Operate mode: the same print world as the shop,
+  quieter. Rules, type and the stock tags carry it; nothing decorates.
+  Loaded by the five staff templates in releases/ through extra_css.
+*/
+
+.staff__back {
+  margin: 0 0 1rem;
+}
+
+.staff__back .link-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.staff .page__lede .link-quiet + span {
+  margin: 0 0.4rem;
+}
+
+.staff__count {
+  margin: -0.4rem 0 1rem;
+  font-size: 0.95rem;
+}
+
+.staff__panel-title {
+  margin-bottom: 1rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+}
+
+/* ---------- Add a release: a disclosure, closed by default ---------- */
+
+.staff__add {
+  border: var(--rule) solid var(--ink);
+}
+
+.staff__add-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0.6rem 1.1rem;
+  background: var(--ink);
+  color: var(--stock);
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+  --focus: var(--blood);
+}
+
+.staff__add-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.staff__add-toggle .icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.staff__add[open] .staff__add-toggle .icon {
+  transform: rotate(45deg);
+}
+
+.staff__add-body {
+  padding: 1.4rem 1.2rem 1.5rem;
+}
+
+/* ---------- Release forms: two columns, rich text full width ---------- */
+
+.staff__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 1.5rem;
+  max-width: 64rem;
+}
+
+.staff__form .mb-3 {
+  align-content: start;
+}
+
+.staff__form > * {
+  min-width: 0;
+}
+
+.staff__form #div_id_title,
+.staff__form #div_id_description,
+.staff__form #div_id_special_features,
+.staff__form #div_id_censor_status,
+.staff__form #div_id_packaging,
+.staff__form .form-actions {
+  grid-column: 1 / -1;
+}
+
+.staff__narrow {
+  max-width: 64rem;
+}
+
+/* Save bar stays in reach on a long edit form */
+.staff__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: 0.5rem;
+  padding: 0.9rem 0;
+  background: var(--stock);
+  border-top: var(--rule) solid var(--ink);
+}
+
+/* ---------- Release table ---------- */
+
+.staff__table .staff__title-cell {
+  font-weight: 800;
+}
+
+.staff__table .staff__title-cell a {
+  text-decoration: none;
+}
+
+.staff__table .staff__title-cell a:hover {
+  text-decoration: underline;
+}
+
+.staff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.staff__table td,
+.staff__table th {
+  vertical-align: middle;
+}
+
+.stock {
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 76;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stock--low {
+  padding: 0.1rem 0.4rem;
+  border: 2px solid var(--ink);
+}
+
+.stock--out {
+  padding: 0.1rem 0.4rem;
+  background: var(--blood);
+  color: var(--stock);
+}
+
+.staff__danger:hover {
+  border-color: var(--blood);
+  background: var(--blood);
+  color: var(--stock);
+}
+
+/* ---------- Delete confirm ---------- */
+
+.staff__confirm p {
+  margin: 0.3rem 0 0;
+}
+
+.staff__specs {
+  margin: 1.5rem 0 0;
+}
+
+/* ---------- Images ---------- */
+
+.staff__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shot {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: var(--rule) solid var(--ink);
+  background: var(--stock);
+}
+
+.shot--featured {
+  border-color: var(--blood);
+}
+
+.shot__img {
+  width: 100%;
+  aspect-ratio: 500 / 627;
+  object-fit: cover;
+  border-bottom: var(--rule) solid var(--ink);
+}
+
+.shot__body {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+}
+
+.shot__body p {
+  margin: 0;
+}
+
+.shot__tag {
+  justify-self: start;
+  padding: 0.05rem 0.45rem;
+  background: var(--blood);
+  color: var(--stock);
+  font-size: 0.75rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.shot__caption {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.shot__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.staff__preview {
+  margin: 0;
+  max-width: 20rem;
+}
+
+.staff__preview img {
+  width: 100%;
+  aspect-ratio: 500 / 627;
+  object-fit: cover;
+  border: var(--rule) solid var(--ink);
+}
+
+.staff__preview figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- File fields (crispy bootstrap5 markup) ---------- */
+
+/* The "Currently / Clear" row is styled in components.css */
+
+.staff input[type="file"] {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+.staff input[type="file"]::file-selector-button {
+  min-height: 36px;
+  margin-right: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--stock);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.staff input[type="file"]::file-selector-button:hover {
+  background: var(--blood);
+  border-color: var(--blood);
+}
+
+/* ---------- CKEditor ---------- */
+
+/* The theme lives in components.css; the description field wants a
+   taller writing area than a review does */
+.ck.ck-editor__main > .ck-editor__editable {
+  min-height: 10rem;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 900px) {
+  .staff__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .staff__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The table becomes one block per release, labels from data-label */
+  .staff__table-wrap {
+    overflow: visible;
+  }
+
+  .staff__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .staff__table,
+  .staff__table tbody,
+  .staff__table tr,
+  .staff__table th,
+  .staff__table td {
+    display: block;
+  }
+
+  .staff__table tr {
+    padding: 0.8rem 0.9rem 0.9rem;
+    border-bottom: 2px dotted var(--ink);
+  }
+
+  .staff__table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .staff__table th,
+  .staff__table td {
+    padding: 0.15rem 0;
+    border: 0;
+  }
+
+  .staff__table .num {
+    text-align: left;
+  }
+
+  .staff__table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-size: 0.78rem;
+    font-weight: 900;
+    font-variation-settings: "wdth" 70;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .staff__actions {
+    justify-content: flex-start;
+    padding-top: 0.6rem;
+  }
+}

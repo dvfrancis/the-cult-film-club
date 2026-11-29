@@ -9,140 +9,133 @@
     content="checkout, payment, order summary, The Cult Film Club, cult cinema, physical media, film order">
 {% endblock %}
 
-{% block extra_head %}
-{% endblock %}
-
 {% block extra_title %}Checkout{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container header-container my-5">
-    <div class="row justify-content-center">
-        {# Order Summary Card #}
-        <div class="col-12 col-lg-6 mb-4">
-            <div class="card shadow-lg rounded-3 border-0 p-4 bg-white h-100">
-                <h3 class="logo-font text-center mb-4">Order Summary</h3>
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Checkout</h1>
+    <p class="page__lede">
+      Fields marked <span class="asteriskField" aria-hidden="true">*</span><span class="vh">with an asterisk</span>
+      are required. Card details go straight to Stripe.
+    </p>
+  </header>
 
-                <div class="row mb-2">
-                    <div class="col-7 offset-2">
-                        <p class="mb-1 mt-0 small text-muted">Item</p>
-                    </div>
-                    <div class="col-3 text-end">
-                        <p class="mb-1 mt-0 small text-muted">Subtotal</p>
-                    </div>
-                </div>
+  <div class="checkout">
+    <section class="checkout__form" aria-labelledby="form-title">
+      <h2 class="vh" id="form-title">Your details and payment</h2>
 
-                {% for item in purchases %}
-                <div class="row align-items-center mb-2">
-                    <div class="col-2">
-                        <a href="{% url 'release_details' item.release.id %}">
-                            {% if item.release.featured_image %}
-                            <img class="img-fluid rounded" src="{{ item.release.featured_image.image.url }}"
-                                alt="{{ item.release.title }}">
-                            {% else %}
-                            <img class="img-fluid rounded"
-                                src="{{ MEDIA_URL }}site/holding_image"
-                                alt="{{ item.release.title }}">
-                            {% endif %}
-                        </a>
-                    </div>
-                    <div class="col-7">
-                        <p class="my-0"><strong>{{ item.release.title }}</strong> ({{ item.quantity }})</p>
-                    </div>
-                    <div class="col-3 text-end">
-                        <p class="my-0 small text-muted">
-                            £{{ item.release.price | calc_subtotal:item.quantity }}
-                        </p>
-                    </div>
-                </div>
-                {% endfor %}
+      <form action="{% url 'checkout' %}" method="POST" id="payment-form" novalidate>
+        {% csrf_token %}
 
-                <hr>
+        <fieldset class="fieldset checkout__set">
+          <legend>Your details</legend>
+          {{ order_form.full_name|as_crispy_field }}
+          {{ order_form.email|as_crispy_field }}
+          {{ order_form.phone_number|as_crispy_field }}
+        </fieldset>
 
-                <div class="row text-black">
-                    <div class="col-7 offset-2">
-                        <p class="my-0">Subtotal</p>
-                        <p class="my-0">Delivery</p>
-                        <p class="my-0">Total</p>
-                    </div>
-                    <div class="col-3 text-end">
-                        <p class="my-0">£{{ subtotal | floatformat:2 }}</p>
-                        <p class="my-0">£{{ delivery | floatformat:2 }}</p>
-                        <p class="my-0"><strong>£{{ total | floatformat:2 }}</strong></p>
-                    </div>
-                </div>
-            </div>
+        <fieldset class="fieldset checkout__set">
+          <legend>Delivery address</legend>
+          {{ order_form.street_address1|as_crispy_field }}
+          {{ order_form.street_address2|as_crispy_field }}
+          {{ order_form.town_or_city|as_crispy_field }}
+          {{ order_form.county|as_crispy_field }}
+          {{ order_form.postcode|as_crispy_field }}
+          {{ order_form.country|as_crispy_field }}
+        </fieldset>
+
+        <fieldset class="fieldset checkout__set">
+          <legend>Payment</legend>
+          <p class="field__label" id="card-label">Card details</p>
+          <div class="card-field" id="card-element" role="group" aria-labelledby="card-label" aria-describedby="card-errors"></div>
+          <div class="card-errors" id="card-errors" role="alert" aria-live="assertive"></div>
+          <input type="hidden" value="{{ client_secret }}" name="client_secret">
+        </fieldset>
+
+        <p class="checkout__charge">
+          Your card will be charged <strong>£{{ total|floatformat:2 }}</strong>.
+        </p>
+
+        <div class="form-actions checkout__actions">
+          <button id="submit-button" class="btn btn--red checkout__pay" type="submit">
+            Pay £{{ total|floatformat:2 }}
+            {% include "includes/icon.html" with name="arrow" %}
+          </button>
+          <a href="{% url 'cart' %}" class="btn btn--line">Change basket</a>
         </div>
+      </form>
 
-        {# Checkout Form Card #}
-        <div class="col-12 col-lg-6 mb-4">
-            <div class="card shadow-lg rounded-3 border-0 p-4 bg-white h-100">
-                <h3 class="logo-font text-center mb-4">Checkout</h3>
-                <p class="text-muted text-center">Please fill out the form below to complete your order</p>
+      {# base.js shows this while the payment runs, and hides the form #}
+      <div class="processing" id="loading-overlay">
+        <div class="processing__reel" aria-hidden="true"></div>
+        <p class="processing__title" role="status">Taking payment</p>
+        <p class="processing__text">This takes a few seconds. Please keep this page open.</p>
+      </div>
+    </section>
 
-                <form action="{% url 'checkout' %}" method="POST" id="payment-form" novalidate>
-                    {% csrf_token %}
+    <aside class="checkout__summary" aria-labelledby="summary-title">
+      <div class="tally">
+        <h2 class="tally__title" id="summary-title">Your order</h2>
 
-                    <fieldset class="rounded px-3 mb-4" aria-label="Customer Details">
-                        <legend class="fieldset-label small text-black px-2 w-auto">Details</legend>
-                        {{ order_form.full_name | as_crispy_field }}
-                        {{ order_form.email | as_crispy_field }}
-                        {{ order_form.phone_number | as_crispy_field }}
-                    </fieldset>
+        <ul class="mini-lines">
+          {% for item in purchases %}
+          <li class="mini-line">
+            <a class="mini-line__cover" href="{% url 'release_details' item.release.id %}" tabindex="-1" aria-hidden="true">
+              <img src="{% if item.release.featured_image %}{{ item.release.featured_image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+                   alt="" width="500" height="627" loading="lazy">
+            </a>
+            <p class="mini-line__title">
+              <a href="{% url 'release_details' item.release.id %}">{{ item.release.title }}</a>
+              <span class="mini-line__qty">{{ item.quantity }} &times; £{{ item.release.price }}</span>
+            </p>
+            <p class="mini-line__total">£{{ item.release.price|calc_subtotal:item.quantity|floatformat:2 }}</p>
+          </li>
+          {% endfor %}
+        </ul>
 
-                    <fieldset class="rounded px-3 mb-4" aria-label="Delivery Address">
-                        <legend class="fieldset-label small text-black px-2 w-auto">Delivery</legend>
-                        {{ order_form.street_address1 | as_crispy_field }}
-                        {{ order_form.street_address2 | as_crispy_field }}
-                        {{ order_form.town_or_city | as_crispy_field }}
-                        {{ order_form.county | as_crispy_field }}
-                        {{ order_form.postcode | as_crispy_field }}
-                        {{ order_form.country | as_crispy_field }}
-                    </fieldset>
-
-                    <fieldset class="px-3" aria-label="Payment Information">
-                        <legend class="fieldset-label small text-black px-2 w-auto">Payment</legend>
-                        <div class="mb-3" id="card-element" aria-describedby="card-errors"></div>
-                        <div class="mb-3 text-danger" id="card-errors" role="alert" aria-live="assertive"></div>
-                        <input type="hidden" value="{{ client_secret }}" name="client_secret">
-                    </fieldset>
-
-                    <p class="small text-danger my-2 text-center">
-                        <i class="fas fa-exclamation-circle"></i>
-                        Your card will be charged <strong>£{{ total|floatformat:2 }}</strong>
-                    </p>
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-4 gap-2">
-                        <a href="{% url 'cart' %}" class="btn btn-outline-black rounded-1 w-100 w-md-auto mb-2 mb-md-0" role="button" aria-label="Adjust Cart">
-                            <span class="font-weight-bold text-uppercase">Adjust Cart</span>
-                        </a>
-
-                        <button id="submit-button"
-                            class="btn btn-success rounded-0 w-100 text-uppercase d-flex rounded-1 justify-content-center align-items-center gap-2"
-                            type="submit"
-                            aria-label="Submit Payment and Complete Purchase">
-                            <span>Purchase</span>
-                            <i class="fas fa-lock"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    {# Loading Overlay (hidden by default, toggle with JS during payment process) #}
-    <div id="loading-overlay" style="display:none;">
-        <h1 class="text-light logo-font loading-spinner">
-            <span class="sr-only">Processing payment...</span>
-            <span class="icon">
-                <i class="fa-solid fa-3x fa-clapperboard fa-pulse"></i>
-            </span>
-        </h1>
-    </div>
+        <table class="table tally__table">
+          <caption class="vh">Order totals</caption>
+          <tbody>
+            <tr>
+              <th scope="row">Subtotal</th>
+              <td class="num">£{{ subtotal|floatformat:2 }}</td>
+            </tr>
+            {% if discount_amount and discount_percent %}
+            <tr>
+              <th scope="row">Discount ({{ discount_code }}, {{ discount_percent }}%)</th>
+              <td class="num">&minus;£{{ discount_amount|floatformat:2 }}</td>
+            </tr>
+            {% endif %}
+            <tr>
+              <th scope="row">Delivery</th>
+              <td class="num">{% if delivery > 0 %}£{{ delivery|floatformat:2 }}{% else %}Free{% endif %}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td class="num tally__grand">£{{ total|floatformat:2 }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </aside>
+  </div>
 </div>
-
 {% endblock %}
 
 {% block postloadjs %}
 {{ block.super }}
 {{ stripe_public_key|json_script:"id_stripe_public_key" }}
 {{ client_secret|json_script:"id_client_secret" }}
+{% endblock %}
+
+{% block extra_js %}
+{# Plain tag, no defer or async: Stripe must exist before base.js runs #}
+<script src="https://js.stripe.com/v3/"></script>
 {% endblock %}

@@ -1,62 +1,100 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block extra_meta %}
-<meta name="description" content="Subscribe to our newsletter for the latest cult film news, offers, and updates.">
+<meta name="description" content="Sign up to The Cult Film Club newsletter for new arrivals and restocks in the genres you pick.">
 <meta name="keywords" content="newsletter, subscribe, cult films, film news, updates, The Cult Film Club">
 {% endblock %}
-{% block extra_title %}Newsletter Sign-Up{% endblock %}
+
+{% block extra_title %}Newsletter{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/content.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container header-container mt-5 mb-5">
-    <div class="row justify-content-center">
-        <div class="col-10">
-            <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white">
-                <div class="text-center mb-4">
-                    <h2 class="logo-font mb-4">Subscribe to our Newsletter</h2>
-                    <p class="text-muted mb-0">Get the latest cult film news, offers, and updates delivered directly to
-                        your inbox.</p>
-                </div>
+<section class="clip-wrap" aria-labelledby="newsletter-title">
+  <div class="panel panel--coupon clip">
+    {% include "includes/icon.html" with name="scissors" extra="clip__scissors" %}
 
-                <!-- Newsletter subscription form -->
-                <div class="d-flex flex-column align-items-center">
-                    <form method="post" class="mb-3" novalidate>
-                        {% csrf_token %}
-                        {{ form|crispy }}
-                        <div class="text-center mt-3">
-                            <button type="submit" class="btn logo-font btn-success px-4 py-2 mb-3">Subscribe</button>
-                            <a href="{% url 'home' %}"
-                                class="btn logo-font btn-outline-black ms-2 px-4 py-2 mb-3">Cancel</a>
-                        </div>
-                    </form>
-                </div>
-
-                {% if request.user.is_authenticated and subscriber %}
-                <div class="text-center mb-3">
-                    <a href="{% url 'edit_newsletter_preferences' subscriber.unsubscribe_token %}" class="btn btn-link">
-                        Edit your newsletter preferences
-                    </a>
-                </div>
-                {% endif %}
-
-
-                <hr>
-
-                <!-- Unsubscribe section -->
-                <div class="text-center">
-                    <h5 class="mb-3">Unsubscribe</h5>
-                    <form method="post" action="{% url 'newsletter_unsubscribe_request' %}"
-                        class="d-flex flex-column align-items-center" novalidate>
-                        {% csrf_token %}
-                        <label for="unsubscribe-email" class="visually-hidden">Email to unsubscribe</label>
-                        <input id="unsubscribe-email" type="email" name="email" class="form-control mb-3"
-                            placeholder="Enter your email to unsubscribe" required aria-required="true"
-                            aria-describedby="unsubscribeHelp">
-                        <small id="unsubscribeHelp" class="form-text text-muted mb-3">
-                            We will send you a link to unsubscribe.
-                        </small>
-                        <button type="submit" class="btn logo-font btn-danger px-4 py-2">Send Unsubscribe Link</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <div class="clip__intro">
+      <h1 class="clip__title" id="newsletter-title">Clip the coupon</h1>
+      <p>The Cult Film Club newsletter: new arrivals, restocks and offers by
+        email, only for the genres you pick.</p>
+      <p>Every email carries a link to unsubscribe.</p>
     </div>
+
+    {# NewsletterSignupForm reads email and genres. Fields are drawn by hand so the genres print as chips. #}
+    <form class="clip__form" method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="notice notice--error" role="alert">
+        <span class="notice__level">Error</span>
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="field">
+        <label class="field__label" for="{{ form.email.id_for_label }}">Email address</label>
+        <input class="field__input" id="{{ form.email.id_for_label }}" name="{{ form.email.html_name }}"
+               type="email" autocomplete="email" required maxlength="254"
+               placeholder="you@example.com" value="{{ form.email.value|default:'' }}"
+               {% if form.email.errors %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+        {% if form.email.errors %}
+        <p class="field__error" id="email-error">{{ form.email.errors|join:" " }}</p>
+        {% endif %}
+      </div>
+
+      <fieldset class="fieldset"{% if form.genres.errors %} aria-describedby="genres-error"{% endif %}>
+        <legend class="field__label">Send me news about</legend>
+        {% if form.genres.field.choices %}
+        <div class="chips">
+          {% for choice in form.genres %}
+          <label class="chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="field__hint">No genres are listed yet.</p>
+        {% endif %}
+        {% if form.genres.errors %}
+        <p class="field__error" id="genres-error">{{ form.genres.errors|join:" " }}</p>
+        {% endif %}
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn btn--red" type="submit">Sign me up</button>
+        <a class="btn btn--line" href="{% url 'home' %}">Cancel</a>
+      </div>
+      <p class="clip__small">We use your email for this newsletter only.
+        See the <a href="{% url 'privacy' %}">privacy policy</a>.</p>
+    </form>
+  </div>
+</section>
+
+<div class="page page--narrow after-clip">
+  {% if request.user.is_authenticated and subscriber %}
+  <section class="section" aria-labelledby="prefs-title">
+    <h2 class="section__title" id="prefs-title">Your preferences</h2>
+    <p>You are subscribed as {{ subscriber.email }}.</p>
+    <a class="btn btn--line" href="{% url 'edit_newsletter_preferences' subscriber.unsubscribe_token %}">Edit your genres</a>
+  </section>
+  {% endif %}
+
+  <section class="section" aria-labelledby="unsub-title">
+    <h2 class="section__title" id="unsub-title">Unsubscribe</h2>
+    <form method="post" action="{% url 'newsletter_unsubscribe_request' %}" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label class="field__label" for="unsubscribe-email">Email to unsubscribe</label>
+        <input class="field__input" id="unsubscribe-email" type="email" name="email"
+               autocomplete="email" placeholder="you@example.com" required
+               aria-describedby="unsubscribeHelp">
+        <p class="field__hint" id="unsubscribeHelp">We will email you a link
+          that removes you from the list.</p>
+      </div>
+      <button type="submit" class="btn btn--ink">Send unsubscribe link</button>
+    </form>
+  </section>
 </div>
 {% endblock %}

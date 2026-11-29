@@ -1,0 +1,706 @@
+/*
+  Catalogue and release detail: the handbill wall and the one-sheet.
+  Loaded by releases/releases.html and releases/release_details.html
+  through extra_css. Shared parts (.hb, .stub, .specs, .prose, .panel)
+  come from components.css; this file only lays them out for these pages.
+*/
+
+/* ---------- Catalogue: heading ---------- */
+
+.cat__term::before {
+  content: "\201C";
+}
+
+.cat__term::after {
+  content: "\201D";
+}
+
+.cat__count {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--blood);
+  font-variant-numeric: tabular-nums;
+}
+
+.page__lede .link-quiet {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}
+
+/* ---------- Catalogue: the filter bar, printed in ink ---------- */
+
+.cat__filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.15fr) auto;
+  align-items: end;
+  gap: 0.9rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--ink);
+  color: var(--stock);
+  --focus: var(--stock);
+}
+
+.cat__filter {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.cat__filters .field__input {
+  min-height: 48px;
+  border-color: var(--stock);
+  font-size: 0.98rem;
+}
+
+/* The sort is a different job from the filters: set it off with a rule */
+.cat__filter--sort {
+  padding-left: 1rem;
+  border-left: 2px dashed var(--stock);
+}
+
+.cat__reset {
+  border-color: var(--stock);
+  color: var(--stock);
+}
+
+.cat__reset:hover {
+  background: var(--stock);
+  color: var(--ink);
+}
+
+/* ---------- Catalogue: the handbill wall ---------- */
+
+.cat__grid {
+  /* Eight films a page: two rows of four, or four rows of two */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cat__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin: 0.6rem 0 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 72;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cat__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Never red on ink: sold out prints as an outlined stock tag */
+.cat__stock--out {
+  padding: 0 0.4rem;
+  border: 2px solid var(--stock);
+}
+
+.cat__empty {
+  padding: 3rem 0 2rem;
+}
+
+.cat__empty h2 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  text-shadow: 0.04em 0.03em 0 var(--blood);
+}
+
+/* ---------- Catalogue: pagination, numbered like ticket rolls ---------- */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  margin-top: 2.25rem;
+}
+
+.pager__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pager__num,
+.pager__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.25rem 0.7rem;
+  border: var(--rule) solid var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.pager__num {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager__step {
+  font-size: 0.9rem;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+a.pager__num:hover,
+a.pager__step:hover {
+  background: var(--ink);
+  color: var(--stock);
+}
+
+.pager__num[aria-current="page"] {
+  background: var(--blood);
+  color: var(--stock);
+}
+
+.pager__gap {
+  display: inline-flex;
+  align-items: end;
+  min-height: 48px;
+  padding: 0 0.2rem 0.5rem;
+  font-weight: 900;
+}
+
+.pager__step--off {
+  border-style: dashed;
+  opacity: 0.45;
+}
+
+/* ---------- Release: the one-sheet ---------- */
+
+.sheet__top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem clamp(2rem, 5vw, 4.5rem);
+}
+
+.sheet__art {
+  position: sticky;
+  top: 1.5rem;
+  min-width: 0;
+}
+
+.sheet__cover {
+  margin: 0;
+  border: var(--rule) solid var(--ink);
+  background: var(--ink);
+  transform: rotate(-1.5deg);
+  box-shadow: 0 18px 36px var(--ink-a35);
+}
+
+.sheet__cover img {
+  width: 100%;
+  aspect-ratio: 500 / 627;
+  object-fit: cover;
+}
+
+.sheet__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet__thumb {
+  display: block;
+  width: 4.5rem;
+  border: var(--rule) solid var(--ink);
+  opacity: 0.7;
+  transition: opacity 140ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.sheet__thumb:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.sheet__thumb[aria-current="true"] {
+  border-color: var(--blood);
+  opacity: 1;
+}
+
+.sheet__thumb img {
+  width: 100%;
+  aspect-ratio: 500 / 627;
+  object-fit: cover;
+}
+
+.sheet__text {
+  min-width: 0;
+}
+
+/* Title in the display face, red plate offset as on the home bill */
+.sheet__title {
+  margin: 0;
+  font-size: clamp(3.2rem, 6.8vw, 6rem);
+  line-height: 0.86;
+  text-shadow: 0.045em 0.035em 0 var(--blood);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet__title {
+    animation: sheet-register 900ms var(--ease-out) 150ms both;
+  }
+}
+
+@keyframes sheet-register {
+  from {
+    text-shadow: 0.16em 0.1em 0 var(--blood);
+  }
+}
+
+.sheet__credit {
+  margin: 0.9rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 72;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Release: score and stars ---------- */
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 1.1rem;
+}
+
+.score__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.score__num {
+  font-family: var(--display);
+  font-size: 2.6rem;
+  line-height: 0.9;
+  color: var(--blood);
+  font-variant-numeric: tabular-nums;
+}
+
+.score__of {
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 76;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 0.1rem;
+  color: var(--blood);
+}
+
+/* Two stacked stars, the filled one clipped to its left half */
+.stars__half {
+  position: relative;
+  display: inline-flex;
+}
+
+.stars__half .icon--fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* ---------- Release: specs, stub, vault, share ---------- */
+
+.sheet__specs {
+  margin-top: 1.4rem;
+}
+
+.sheet__specs div {
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+}
+
+.sheet__specs dd {
+  font-size: 0.98rem;
+}
+
+.sheet__extras {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.sheet__extras > * + * {
+  margin-top: 0.5em;
+}
+
+.sheet__stub {
+  margin-top: 1.6rem;
+}
+
+.sheet__stub .stub__action {
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.sheet__qty {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.sheet__qty .field__label {
+  font-size: 0.72rem;
+}
+
+.vault {
+  margin-top: 1.4rem;
+  border: var(--rule) solid var(--ink);
+}
+
+.vault__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.6rem 1rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 78;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.vault__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.vault__toggle .icon:first-child {
+  color: var(--blood);
+}
+
+.vault__toggle:hover {
+  background: var(--ink-a06);
+}
+
+.vault__chevron {
+  margin-left: auto;
+  transition: transform 200ms var(--ease-out);
+}
+
+.vault[open] .vault__chevron {
+  transform: rotate(180deg);
+}
+
+.vault[open] .vault__toggle {
+  border-bottom: 2px dashed var(--ink);
+}
+
+.vault__form {
+  padding: 1.1rem 1rem 1.2rem;
+}
+
+.vault__form textarea {
+  min-height: 6rem;
+}
+
+.vault__form .form-actions {
+  margin-top: 0.5rem;
+}
+
+.vault__note {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+.vault__login {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1.2rem 0 0;
+  font-size: 0.95rem;
+}
+
+.vault__login .icon {
+  color: var(--blood);
+}
+
+.vault__login a {
+  font-weight: 800;
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.4rem;
+  padding-top: 0.9rem;
+  border-top: 2px dotted var(--ink);
+}
+
+.share__title {
+  margin: 0;
+  font-family: var(--text);
+  font-size: 0.82rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-shadow: none;
+}
+
+.share__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------- Release: about, reviews ---------- */
+
+.sheet__about {
+  margin-top: 3.5rem;
+}
+
+.reviews__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+.review {
+  padding: 1rem 0 1.1rem;
+  border-bottom: 2px dotted var(--ink);
+}
+
+.review:first-child {
+  padding-top: 0;
+}
+
+.review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+}
+
+.review__head p {
+  margin: 0;
+}
+
+.review__who {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.review__date {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.review__body {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+}
+
+.reviews__none {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.reviews__delete {
+  margin-top: 1.1rem;
+}
+
+.reviews__form-title {
+  margin-bottom: 0.9rem;
+  font-size: 2rem;
+}
+
+.reviews__form p {
+  margin: 0;
+}
+
+.reviews__form p a {
+  font-weight: 800;
+}
+
+/* ---------- Release: previous and next ---------- */
+
+.sheet__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rule);
+  margin-top: 3.5rem;
+  border: var(--rule) solid var(--ink);
+  background: var(--ink);
+}
+
+.sheet__step {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.2rem 1.1rem;
+  background: var(--stock);
+  text-decoration: none;
+  transition: background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.sheet__step--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.sheet__step:hover {
+  background: var(--ink);
+  color: var(--stock);
+  --focus: var(--stock);
+}
+
+.sheet__step-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sheet__step--next .sheet__step-dir {
+  justify-content: flex-end;
+}
+
+.sheet__step-title {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 1100px) {
+  .cat__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cat__filter--sort {
+    padding: 0.9rem 0 0;
+    border-left: 0;
+    border-top: 2px dashed var(--stock);
+  }
+
+  .cat__reset {
+    align-self: end;
+  }
+}
+
+@media (max-width: 900px) {
+  .cat__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sheet__top,
+  .reviews__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet__art {
+    position: static;
+    max-width: 22rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .cat__filters {
+    gap: 0.75rem;
+    padding: 0.9rem;
+  }
+
+  .cat__filters .field__input {
+    padding-left: 0.65rem;
+    padding-right: 2.2rem;
+    background-position:
+      calc(100% - 1.05rem) 50%,
+      calc(100% - 0.65rem) 50%;
+    font-size: 0.9rem;
+  }
+
+  .pager__num {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.4rem;
+  }
+
+  .cat__meta {
+    flex-direction: column;
+  }
+
+  .sheet__art {
+    max-width: 16rem;
+  }
+
+  .sheet__specs div {
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+  }
+
+  .sheet__stub .stub__action .btn {
+    width: 100%;
+  }
+
+  .sheet__nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet__step--next {
+    grid-column: auto;
+  }
+
+  .review__date {
+    margin-left: 0;
+  }
+}

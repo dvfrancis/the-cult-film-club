@@ -1,34 +1,40 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block extra_meta %}
 <meta name="description"
-    content="Unsubscribe from the newsletter. Confirm your decision to stop receiving updates and offers from The Cult Film Club.">
+    content="Confirm that you want to stop receiving The Cult Film Club newsletter.">
 <meta name="keywords" content="unsubscribe, newsletter, cult films, film news, The Cult Film Club">
 {% endblock %}
+
 {% block extra_title %}Unsubscribe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/content.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container header-container center-wrapper my-5">
-    <div class="row justify-content-center">
-        <div class="col-10 col-lg-10">
-            <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white text-center">
-                <h2 class="logo-font mb-4">Unsubscribe</h2>
-                <p class="mb-4">
-                    Are you sure you want to unsubscribe
-                    <strong>{{ subscriber.email }}</strong> from the newsletter?
-                </p>
-                <form method="post" class="d-inline" novalidate>
-                    {% csrf_token %}
-                    <button
-                        type="submit"
-                        class="btn btn-outline-black w-75 w-md-50 px-4 py-2 mb-3"
-                        aria-label="Confirm unsubscribe from newsletter for {{ subscriber.email }}">
-                        Unsubscribe
-                    </button>
-                    <a href="{% url 'home' %}" class="btn btn-success w-75 w-md-50 px-4 py-2">
-                        Cancel
-                    </a>
-                </form>
-            </div>
-        </div>
+<section class="clip-wrap" aria-labelledby="unsubscribe-title">
+  <div class="panel panel--coupon clip clip--narrow">
+    {% include "includes/icon.html" with name="scissors" extra="clip__scissors" %}
+
+    <div class="clip__intro">
+      <h1 class="clip__title" id="unsubscribe-title">Unsubscribe</h1>
+      <p>Stop sending the newsletter to
+        <strong class="clip__email">{{ subscriber.email }}</strong>?
+        This deletes your subscription and your genre choices.</p>
     </div>
-</div>
+
+    <form class="clip__form" method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn--red"
+                aria-label="Confirm unsubscribe from newsletter for {{ subscriber.email }}">
+          Unsubscribe
+        </button>
+        <a href="{% url 'home' %}" class="btn btn--line">Keep my subscription</a>
+      </div>
+    </form>
+  </div>
+</section>
 {% endblock %}

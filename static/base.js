@@ -45,6 +45,23 @@ function showTooltip(input, message) {
     }, 2000);
 }
 
+// Show a card or checkout error in #card-errors. The close icon comes
+// from the site's inline SVG set (templates/includes/icon.html), so
+// Font Awesome is no longer needed. The message goes in as text.
+function showCardError(errorDiv, message) {
+    errorDiv.textContent = '';
+    let alertBox = document.createElement('span');
+    alertBox.className = 'icon-alert';
+    alertBox.setAttribute('role', 'alert');
+    alertBox.innerHTML =
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<path d="M6 6l12 12M18 6 6 18"/></svg>';
+    let text = document.createElement('span');
+    text.textContent = message;
+    alertBox.appendChild(text);
+    errorDiv.appendChild(alertBox);
+}
+
 // Helper function to poll for order and redirect to success page
 function pollForOrderAndRedirectByPid(pid, attempts = 0, maxAttempts = 30) {
     fetch(`/checkout/get-order-number-by-pid/${pid}/`)
@@ -266,13 +283,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Show all Bootstrap toasts (notifications)
-    document.querySelectorAll('.toast').forEach(function (toastEl) {
-        let toast = new bootstrap.Toast(toastEl, {
-            delay: 3000
-        });
-        toast.show();
-    });
+    // Message toasts are shown, timed and dismissed by static/js/site.js,
+    // which no longer depends on Bootstrap.
 
     // Update delivery option on change
     let deliverySelect = document.getElementById('delivery_option');
@@ -289,20 +301,27 @@ document.addEventListener('DOMContentLoaded', function () {
         let stripePublicKey = JSON.parse(stripe_public_key_elem.textContent);
         let clientSecret = JSON.parse(client_secret_elem.textContent);
         let stripe = Stripe(stripePublicKey);
-        let elements = stripe.elements();
+        // The card field is an iframe served by Stripe, so it cannot read the
+        // site's CSS. The font is loaded into the iframe here, and the colours
+        // repeat the ink, ink tint and blood values from static/css/tokens.css.
+        let elements = stripe.elements({
+            fonts: [{
+                cssSrc: 'https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap'
+            }]
+        });
         let style = {
             base: {
-                color: '#000',
-                fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+                color: '#17120f',
+                fontFamily: '"Archivo", sans-serif',
                 fontSmoothing: 'antialiased',
                 fontSize: '16px',
                 '::placeholder': {
-                    color: '#aab7c4'
+                    color: 'rgba(23, 18, 15, 0.55)'
                 }
             },
             invalid: {
-                color: '#dc3545',
-                iconColor: '#dc3545'
+                color: '#b8141b',
+                iconColor: '#b8141b'
             }
         };
         let card = elements.create('card', {
@@ -312,13 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
         card.on('change', function (event) {
             let errorDiv = document.getElementById('card-errors');
             if (event.error) {
-                let html = `
-                    <span class="icon" role="alert">
-                        <i class="fas fa-times"></i>
-                    </span>
-                    <span>${event.error.message}</span>
-                `;
-                errorDiv.innerHTML = html;
+                showCardError(errorDiv, event.error.message);
             } else {
                 errorDiv.textContent = '';
             }
@@ -364,12 +377,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const value = requiredFields[i].field ? requiredFields[i].field.value.trim() : "";
                 if (!value) {
                     let errorDiv = document.getElementById('card-errors');
-                    errorDiv.innerHTML = `
-                <span class="icon" role="alert">
-                    <i class="fas fa-times"></i>
-                </span>
-                <span>Please enter your ${requiredFields[i].label.toLowerCase()} before submitting payment.</span>
-            `;
+                    showCardError(errorDiv, `Please enter your ${requiredFields[i].label.toLowerCase()} before submitting payment.`);
                     return; // Stop submission if any required field is missing
                 }
             }
@@ -428,12 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }).then(function (result) {
                         if (result.error) {
                             let errorDiv = document.getElementById('card-errors');
-                            let html = `
-                                <span class="icon" role="alert">
-                                <i class="fas fa-times"></i>
-                                </span>
-                                <span>${result.error.message}</span>`;
-                            errorDiv.innerHTML = html;
+                            showCardError(errorDiv, result.error.message);
                             document.getElementById('payment-form').style.display = 'block';
                             document.getElementById('loading-overlay').style.display = 'none';
                             card.update({
@@ -451,26 +454,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     location.reload();
                 }
             }).catch(function () {
-                // Create toast HTML
-                let toastHtml = `
-                                <div class="toast align-items-center text-bg-danger border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
-                                    <div class="d-flex">
-                                        <div class="toast-body">
-                                            <i class="fas fa-exclamation-circle"></i>
-                                            An error occurred. Please try again.
-                                        </div>
-                                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                                    </div>
-                                </div>
-                            `;
-                let container = document.querySelector('.message-container');
-                if (container) {
-                    container.insertAdjacentHTML('beforeend', toastHtml);
-                    let toastEl = container.lastElementChild;
-                    let toast = new bootstrap.Toast(toastEl, {
-                        delay: 4000
-                    });
-                    toast.show();
+                // Show the failure as a site toast (static/js/site.js)
+                if (window.CultFilmClub && window.CultFilmClub.toast) {
+                    window.CultFilmClub.toast('error', 'An error occurred. Please try again.');
                 } else {
                     alert("An error occurred. Please try again.");
                 }

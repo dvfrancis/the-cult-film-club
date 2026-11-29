@@ -1,0 +1,30 @@
+{% comment %}
+  One message toast. Expects `message` and `level_name` (error, warning,
+  success, info) and `level_label` (the word printed on the label).
+  site.js dismisses it after a delay, pauses while hovered or focused,
+  and wires the close button. Errors are announced at once (role=alert).
+{% endcomment %}
+<div class="toast toast--{{ level_name }}" data-toast {% if level_name == "error" %}role="alert"{% else %}role="status"{% endif %}>
+  <p class="toast__level">{{ level_label }}</p>
+  <p class="toast__text">{{ message }}</p>
+  {% if level_name == "success" and total %}
+  <ul class="toast__basket" aria-label="In your basket">
+    {% for item in purchases %}
+    <li>
+      {% with image=item.release.featured_image %}
+      <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}" alt="" width="40" height="50">
+      {% endwith %}
+      <span>{{ item.release.title }} <span class="vh">quantity</span>({{ item.quantity }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="toast__sum"><span>Subtotal{% if free_delivery_diff > 0 %}, before delivery{% endif %}</span><span>£{{ subtotal|floatformat:2 }}</span></p>
+  {% if free_delivery_diff > 0 %}
+  <p class="toast__note">Spend £{{ free_delivery_diff|floatformat:2 }} more for free UK delivery.</p>
+  {% endif %}
+  <a class="btn btn--ink btn--small" href="{% url 'cart' %}">View basket</a>
+  {% endif %}
+  <button class="toast__close" type="button" data-toast-close>
+    {% include "includes/icon.html" with name="close" %}<span class="vh">Dismiss message</span>
+  </button>
+</div>

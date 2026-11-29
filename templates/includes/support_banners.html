@@ -1,0 +1,28 @@
+{% comment %}
+  The banner list for the home page's bill. Expects `support_banners`,
+  each with title, url, align_left and release (None when the release
+  is missing, which prints the banner unlinked). on_stock=True prints it
+  on the cream stock instead of inside the red second feature.
+{% endcomment %}
+<ul class="support{% if on_stock %} support--stock{% endif %}">
+  {% for banner in support_banners %}
+  <li class="support__item">
+    {% if banner.release %}
+    <a class="support__link" href="{% url 'release_details' banner.release.id %}">
+    {% else %}
+    <div class="support__link">
+    {% endif %}
+      <span class="support__word" aria-hidden="true">{% cycle "and" "also" "with" %}</span>
+      <span class="banner banner--small">
+        <img class="banner__img{% if banner.align_left %} banner__img--left{% endif %}"
+             src="{{ banner.url }}" alt="" width="2808" height="1248" loading="lazy">
+      </span>
+      <span class="support__name">{{ banner.title }}</span>
+    {% if banner.release %}
+    </a>
+    {% else %}
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

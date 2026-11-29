@@ -1,0 +1,643 @@
+/*
+  Account pages: the profile page (account/account.html) and every
+  allauth page (templates/allauth/). Loaded through extra_css.
+
+  AUTH TICKET
+    .auth             The narrow page column (with .page .page--narrow).
+    .auth__ticket     The ticket panel every sign-in page sits on.
+    .auth__title      The h1. Its dashed bottom rule is the first
+                      perforation, punched at both edges.
+    .auth__foot       Tear-off stub at the foot of the ticket, for the
+                      "sign up instead" style links. Punched the same way.
+    .auth__text .auth__subtitle .auth__rule .auth__notice .auth__form
+    .auth__group .auth__legend .auth__grid .auth__details .auth__link
+    .auth__choice .tag (--ok, --warn)
+
+  PROFILE
+    .profile          The profile page column (with .page).
+    .profile__layout  Main column plus settings sidebar.
+    .vault__*         The Collector's Vault: wishlist bar and cards.
+*/
+
+/* ---------- Auth ticket ---------- */
+
+.auth {
+  padding-top: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.auth__ticket {
+  --pad-x: clamp(1.1rem, 4vw, 2.5rem);
+  --pad-y: clamp(1.4rem, 3vw, 2rem);
+  --notch: 12px;
+  position: relative;
+  padding: var(--pad-y) var(--pad-x);
+  background: var(--stock);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 0 18px 40px var(--ink-a35);
+}
+
+.auth__ticket > :last-child {
+  margin-bottom: 0;
+}
+
+/* The h1 runs edge to edge so its dashed rule meets both borders */
+.auth__title {
+  position: relative;
+  margin: 0 calc(-1 * var(--pad-x)) 1.5rem;
+  padding: 0 var(--pad-x) 1.1rem;
+  border-bottom: var(--rule) dashed var(--ink);
+  font-size: clamp(2.6rem, 7vw, 4rem);
+}
+
+/* Punched notches: a half disc of stock over the border, with an ink
+   edge, centred on the perforation */
+.auth__title::before,
+.auth__title::after,
+.auth__foot::before,
+.auth__foot::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--notch) * 2);
+  height: calc(var(--notch) * 2);
+  border: var(--rule) solid var(--ink);
+  border-radius: 50%;
+  background: var(--stock);
+  text-shadow: none;
+}
+
+.auth__title::before,
+.auth__title::after {
+  bottom: calc(-1 * var(--notch) - var(--rule) / 2);
+}
+
+.auth__title::before,
+.auth__foot::before {
+  left: calc(-1 * var(--notch) - var(--rule));
+  clip-path: inset(0 0 0 50%);
+}
+
+.auth__title::after,
+.auth__foot::after {
+  right: calc(-1 * var(--notch) - var(--rule));
+  clip-path: inset(0 50% 0 0);
+}
+
+.auth__ticket > .auth__foot {
+  position: relative;
+  margin: 2rem calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y));
+  padding: 1.1rem var(--pad-x) 1.2rem;
+  border-top: var(--rule) dashed var(--ink);
+  background: var(--ink-a06);
+  font-size: 0.95rem;
+}
+
+.auth__foot::before,
+.auth__foot::after {
+  top: calc(-1 * var(--notch) - var(--rule) / 2);
+}
+
+.auth__foot a,
+.auth__text a,
+.auth__notice a {
+  font-weight: 800;
+}
+
+.auth__text {
+  max-width: 60ch;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.auth__subtitle {
+  margin: 2.25rem 0 0.9rem;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+}
+
+.auth__rule {
+  margin: 1.75rem 0;
+  border-top-width: 2px;
+  border-top-style: dotted;
+}
+
+.auth__notice {
+  margin-bottom: 1.25rem;
+}
+
+.auth__notice p {
+  margin: 0;
+}
+
+.auth__form .form-actions {
+  margin-top: 1.25rem;
+}
+
+.auth__form .form-actions:first-child {
+  margin-top: 0;
+}
+
+/* Password rules and "forgot your password" links under a control */
+.auth .form-text ul,
+.auth__help ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.auth .form-text a {
+  font-weight: 800;
+}
+
+.auth__help .btn {
+  margin: 0.5rem 0.5rem 0 0;
+}
+
+/* Signup groups */
+.auth__group {
+  margin-top: 1.75rem;
+}
+
+.auth__group:first-of-type {
+  margin-top: 0.5rem;
+}
+
+.auth__group .auth__legend {
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0 0 0.4rem;
+  border-bottom: 2px dotted var(--ink);
+  font-family: var(--display);
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.auth__group-hint {
+  margin: -0.4rem 0 1rem;
+}
+
+.auth__grid {
+  display: grid;
+  gap: 0 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .auth__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Username and the password help text read better at full width */
+  .auth__grid #div_id_username {
+    grid-column: 1 / -1;
+  }
+}
+
+/* allauth's own radio and checkbox fields (email.html) */
+.auth__choice {
+  align-items: center;
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.auth__choice label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.auth__choice-error {
+  grid-column: 1 / -1;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.45rem 0.1rem;
+  border: 2px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.tag--ok {
+  background: var(--ink);
+  color: var(--stock);
+}
+
+.tag--warn {
+  border-color: var(--blood);
+  background: var(--blood);
+  color: var(--stock);
+}
+
+.auth__details {
+  margin-top: 1.75rem;
+  border-top: 2px dotted var(--ink);
+}
+
+.auth__details summary,
+.profile__disclose summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.auth__details summary::marker,
+.profile__disclose summary::marker {
+  color: var(--blood);
+}
+
+.auth__details-body {
+  padding-top: 0.75rem;
+}
+
+/* A button that reads as a link: "Cancel", "Other sign-in options" */
+.auth__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.auth__link:hover {
+  text-decoration-color: var(--blood);
+}
+
+.auth__providers {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth__section + .auth__section {
+  margin-top: 2rem;
+}
+
+.auth__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- File inputs (signup and profile photo) ---------- */
+
+.field__file,
+.auth input[type="file"] {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.45rem;
+  border: var(--rule) dashed var(--ink);
+  background: var(--stock);
+  font-size: 0.95rem;
+}
+
+.field__file::file-selector-button,
+.auth input[type="file"]::file-selector-button {
+  min-height: 36px;
+  margin-right: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--stock);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.field__file:hover::file-selector-button,
+.auth input[type="file"]:hover::file-selector-button {
+  background: var(--blood);
+}
+
+/* ---------- Profile page ---------- */
+
+.profile__who {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.profile__photo {
+  flex: none;
+  width: clamp(72px, 9vw, 104px);
+  height: clamp(72px, 9vw, 104px);
+  object-fit: cover;
+  border: var(--rule) solid var(--ink);
+  background: var(--ink);
+  transform: rotate(-2deg);
+  box-shadow: 0 8px 16px var(--ink-a35);
+}
+
+.profile__head .page__title {
+  overflow-wrap: anywhere;
+}
+
+.profile__email {
+  margin-top: 0.6rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.profile__layout {
+  display: grid;
+  gap: 3rem 2.5rem;
+}
+
+@media (min-width: 1040px) {
+  .profile__layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+  }
+}
+
+.profile__main {
+  min-width: 0;
+}
+
+.profile__section + .profile__section {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: var(--rule) solid var(--ink);
+}
+
+.profile__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.profile__section-head .section__title {
+  margin: 0;
+}
+
+.profile__section-lede {
+  max-width: 44ch;
+  margin: 0;
+}
+
+.profile__orders th[scope="row"] {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.profile__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile__lines li + li {
+  margin-top: 0.2rem;
+}
+
+.profile__qty {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Settings sidebar */
+.profile__panel + .profile__panel {
+  margin-top: 1.25rem;
+}
+
+.profile__panel-title {
+  margin: 0 0 1rem;
+  font-size: 1.9rem;
+}
+
+.profile__none {
+  margin: 0 0 1rem;
+}
+
+.profile__panel .form-actions {
+  margin-top: 0.5rem;
+}
+
+.profile__danger {
+  border-style: dashed;
+  border-color: var(--blood);
+}
+
+.profile__disclose p {
+  margin: 0.5rem 0 1rem;
+}
+
+/* ---------- The Collector's Vault ---------- */
+
+.vault__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px dotted var(--ink);
+}
+
+.vault__pick,
+.vault__create {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.vault__delete {
+  flex: none;
+}
+
+.vault__delete .btn {
+  min-height: 52px;
+}
+
+.vault__pick-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.vault__pick-row .field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vault__pick-row .btn {
+  flex: none;
+  min-height: 52px;
+}
+
+.vault__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+/* Two to a row on a phone, so the vault reads as a shelf */
+@media (max-width: 600px) {
+  .vault__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vault__item .hb__title {
+    font-size: 1.35rem;
+  }
+
+  .vault__item .hb__price {
+    font-size: 1.5rem;
+  }
+
+  .vault__buy-row,
+  .vault__minor {
+    flex-wrap: wrap;
+  }
+
+  .vault__qty {
+    width: 100%;
+  }
+
+  .vault__avail {
+    text-align: left;
+  }
+}
+
+.vault__notes {
+  overflow-wrap: anywhere;
+}
+
+.vault__notes > * {
+  margin: 0;
+}
+
+.vault__notes > * + * {
+  margin-top: 0.4rem;
+}
+
+.vault__actions {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 2px dashed var(--stock);
+  transform: translateY(0.4rem);
+}
+
+.vault__item .vault__notes {
+  margin-bottom: 1rem;
+}
+
+.vault__buy {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.vault__buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.vault__qty {
+  width: 4.75rem;
+  min-height: 44px;
+  padding: 0.3rem 0.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.vault__avail {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 66;
+  letter-spacing: 0.12em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.vault__out {
+  padding: 0.3rem 0.6rem;
+  border: 2px dashed var(--stock);
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.vault__minor {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.vault__minor > * {
+  flex: 1 1 4.5rem;
+}
+
+.vault__minor .btn {
+  width: 100%;
+}
+
+.vault__empty {
+  padding: 1rem 0 0.5rem;
+}
+
+.vault__form {
+  margin-top: 1.75rem;
+}
+
+.vault__form-title {
+  margin: 0 0 1rem;
+  font-size: 1.9rem;
+}
+
+/* Usernames can carry underscores and descenders, so the profile h1
+   gets a little more leading than the shared title */
+.profile__head .page__title {
+  line-height: 0.98;
+}

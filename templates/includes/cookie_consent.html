@@ -1,0 +1,31 @@
+{% comment %}
+  Cookie consent banner. Hidden until consent.js finds no cfc_consent
+  cookie, or the footer's "Cookie settings" button reopens it. Without
+  JavaScript it never shows, and Google Analytics never loads either.
+  The privacy policy describes this exact contract: keep them in step.
+{% endcomment %}
+<section class="consent" id="consent" aria-labelledby="consent-title" hidden>
+  <h2 class="consent__title" id="consent-title" tabindex="-1">Cookies on the bill</h2>
+  <p class="consent__text">We use necessary cookies to run the basket,
+    sign-in and security. With your say-so we also use Google Analytics
+    to count visits. See the <a href="{% url 'privacy' %}">privacy policy</a>.</p>
+
+  <div class="consent__settings" id="consent-settings" hidden>
+    <label class="toggle">
+      <input type="checkbox" checked disabled>
+      <span>Necessary cookies: basket, sign-in, security. Always on.</span>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="consent-analytics">
+      <span>Analytics cookies: Google Analytics visit counts. Off unless you turn them on.</span>
+    </label>
+  </div>
+
+  <div class="consent__actions">
+    <button class="btn btn--ink" type="button" data-consent="accept">Accept analytics</button>
+    <button class="btn btn--line" type="button" data-consent="reject">Reject analytics</button>
+    <button class="btn btn--line" type="button" data-consent="settings"
+            aria-expanded="false" aria-controls="consent-settings">Settings</button>
+    <button class="btn btn--ink" type="button" data-consent="save" hidden>Save</button>
+  </div>
+</section>

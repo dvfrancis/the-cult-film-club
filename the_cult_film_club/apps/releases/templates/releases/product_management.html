@@ -2,141 +2,90 @@
 {% load static %}
 
 {% block extra_meta %}
-<meta name="description" content="Manage your film releases, add new titles, and edit existing ones.">
-<meta name="keywords" content="film management, release management, add film, edit film, delete film, manage images">
+<meta name="robots" content="noindex">
 {% endblock %}
 
-{% block extra_title %}Product Management{% endblock %}
+{% block extra_title %}Product management{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+
+{% block body_class %}page-staff{% endblock %}
 
 {% block content %}
-<div class="container header-container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-11">
+<div class="page staff">
+  <header class="page__head">
+    <h1 class="page__title">Product management</h1>
+    <p class="page__lede">Add a release, edit its details and images, or take it off the catalogue.</p>
+  </header>
 
-      <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white">
-
-        {# Page Heading #}
-        <h2 class="logo-font text-center mb-4">Product Management</h2>
-        <hr>
-
-        {# Add New Release Button and Collapsible Form #}
-        <div class="text-center">
-          <button class="btn btn-success btn-lg rounded-1 text-uppercase" type="button" data-bs-toggle="collapse"
-            data-bs-target="#addReleaseForm" aria-expanded="{% if form.errors %}true{% else %}false{% endif %}"
-            aria-controls="addReleaseForm" aria-label="Toggle Add New Release Form">
-            Add New Release
-          </button>
-        </div>
-        <div class="collapse mb-4 {% if form.errors %}show{% endif %}" id="addReleaseForm">
-          <div class="card card-body border-0 shadow-sm">
-            <form method="post" enctype="multipart/form-data" novalidate>
-              {% csrf_token %}
-              {{ form|crispy }}
-              <div class="text-center mt-3">
-                <button type="submit" class="btn btn-success rounded-1 text-uppercase" aria-label="Submit New Release">
-                  Add Release
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <hr>
-
-        {# Existing Releases Heading #}
-        <h4 class="mb-3 text-center product-mgmt-header">Current Releases</h4>
-
-        {# Table View for md and up #}
-        <div class="table-responsive d-none d-md-block">
-          <table class="table table-bordered align-middle mb-0" aria-describedby="releaseTableCaption">
-            <caption id="releaseTableCaption" class="visually-hidden">List of existing film releases with management
-              actions</caption>
-            <thead class="table-light">
-              <tr>
-                <th scope="col">Title</th>
-                <th scope="col">Price</th>
-                <th scope="col">Stock</th>
-                <th scope="col" class="text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for release in releases %}
-              <tr>
-                <td class="fw-bold">{{ release.title }}</td>
-                <td>£{{ release.price }}</td>
-                <td>
-                  {% if release.copies_available == 0 %}
-                  <span class="badge bg-danger">Out of stock</span>
-                  {% elif release.copies_available < 10 %}
-                  <span class="badge bg-warning text-dark">{{ release.copies_available }} left</span>
-                  {% else %}
-                  <span class="badge bg-success">{{ release.copies_available }} available</span>
-                  {% endif %}
-                </td>
-                <td class="text-center">
-                  <a href="{% url 'edit_release' release.id %}" class="btn btn-sm black-btn me-1 mb-1"
-                    title="Edit {{ release.title }}" aria-label="Edit {{ release.title }}">
-                    Edit
-                  </a>
-                  <a href="{% url 'delete_release' release.id %}" class="btn btn-sm btn-outline-black me-1 mb-1"
-                    title="Delete {{ release.title }}" aria-label="Delete {{ release.title }}">
-                    Delete
-                  </a>
-                  <a href="{% url 'manage_images' release.id %}" class="btn btn-sm btn-success mb-1"
-                    title="Manage images for {{ release.title }}" aria-label="Manage images for {{ release.title }}">
-                    Manage Images
-                  </a>
-                </td>
-              </tr>
-              {% empty %}
-              <tr>
-                <td colspan="4" class="text-center text-muted">No releases found.</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-
-        {# Card View for xs/sm screens #}
-        <div class="d-block d-md-none mt-4">
-          {% for release in releases %}
-          <div class="card mb-4 shadow-sm">
-            <div class="card-body text-center">
-              <h5 class="fw-bold mb-2">{{ release.title }}</h5>
-              <p class="mb-1"><strong>Price:</strong> £{{ release.price }}</p>
-              <p class="mb-1">
-                <strong>Stock:</strong>
-                {% if release.copies_available == 0 %}
-                <span class="badge bg-danger">Out of stock</span>
-                {% elif release.copies_available < 10 %}
-                <span class="badge bg-warning text-dark">{{ release.copies_available }} left</span>
-                {% else %}
-                <span class="badge bg-success">{{ release.copies_available }} available</span>
-                {% endif %}
-              </p>
-              <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
-                <a href="{% url 'edit_release' release.id %}" class="btn btn-sm btn-outline-primary"
-                  title="Edit {{ release.title }}" aria-label="Edit {{ release.title }}">
-                  <i class="fas fa-edit"></i> Edit
-                </a>
-                <a href="{% url 'delete_release' release.id %}" class="btn btn-sm btn-outline-danger"
-                  title="Delete {{ release.title }}" aria-label="Delete {{ release.title }}">
-                  <i class="fas fa-trash-alt"></i> Delete
-                </a>
-                <a href="{% url 'manage_images' release.id %}" class="btn btn-sm btn-success"
-                  title="Manage images for {{ release.title }}" aria-label="Manage images for {{ release.title }}">
-                  <i class="fas fa-images"></i> Manage Images
-                </a>
-              </div>
-            </div>
-          </div>
-          {% empty %}
-          <div class="text-center text-muted mb-4">No releases found.</div>
-          {% endfor %}
-        </div>
-
+  {# Open after a failed submit so the errors are in view #}
+  <details class="staff__add"{% if form.errors %} open{% endif %}>
+    <summary class="staff__add-toggle">
+      {% include "includes/icon.html" with name="plus" %}
+      Add a new release
+    </summary>
+    <div class="staff__add-body">
+      {% if form.errors %}
+      <div class="notice notice--error" role="alert">
+        <span class="notice__level">Error</span>
+        <p>The release was not saved. Check the fields marked below.</p>
       </div>
+      {% endif %}
+      <form method="post" enctype="multipart/form-data" novalidate class="staff__form">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+          <button type="submit" class="btn btn--ink">Add release</button>
+        </div>
+      </form>
     </div>
-  </div>
+  </details>
+
+  <section class="section" aria-labelledby="current-title">
+    <h2 class="section__title" id="current-title">Current releases</h2>
+    <p class="staff__count">{{ releases|length }} release{{ releases|length|pluralize }}, in the order they were added.</p>
+
+    <div class="table-wrap staff__table-wrap">
+      <table class="table staff__table">
+        <caption class="vh">Every release, with its price, stock and management actions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col">Stock</th>
+            <th scope="col"><span class="vh">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for release in releases %}
+          <tr>
+            <th scope="row" class="staff__title-cell">
+              <a href="{% url 'release_details' release.id %}">{{ release.title }}</a>
+            </th>
+            <td class="num" data-label="Price">£{{ release.price }}</td>
+            <td data-label="Stock">
+              <span class="stock{% if release.copies_available == 0 %} stock--out{% elif release.copies_available < 10 %} stock--low{% endif %}">
+                {% if release.copies_available == 0 %}Sold out{% elif release.copies_available < 10 %}{{ release.copies_available }} left{% else %}{{ release.copies_available }} available{% endif %}
+              </span>
+            </td>
+            <td>
+              <div class="staff__actions">
+              <a href="{% url 'edit_release' release.id %}" class="btn btn--ink btn--small">Edit<span class="vh"> {{ release.title }}</span></a>
+              <a href="{% url 'manage_images' release.id %}" class="btn btn--line btn--small">Images<span class="vh"> for {{ release.title }}</span></a>
+              <a href="{% url 'delete_release' release.id %}" class="btn btn--line btn--small staff__danger">Delete<span class="vh"> {{ release.title }}</span></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4">No releases yet. Add the first one above.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
 {% endblock %}

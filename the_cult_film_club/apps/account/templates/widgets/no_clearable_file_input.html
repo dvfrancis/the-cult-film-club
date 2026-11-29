@@ -1,1 +1,4 @@
-<input type="file" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+{% comment %}
+  File input without the "clear" tickbox. account.html prints the help
+  text under it with the id "<input id>_hint", so the input points at it.
+{% endcomment %}<input type="file" name="{{ widget.name }}" class="field__file" accept=".bmp,.jpg,.jpeg,.gif,.png,.webp,image/*"{% if widget.attrs.id %} aria-describedby="{{ widget.attrs.id }}_hint"{% endif %}{% include "django/forms/widgets/attrs.html" %}>

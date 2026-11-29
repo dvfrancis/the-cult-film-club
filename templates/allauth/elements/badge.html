@@ -1,5 +1,3 @@
 {% load allauth %}
-<strong {% if attrs.title %}title="{{ attrs.title }}"{% endif %}>
-    {% slot %}
-    {% endslot %}
-</strong>
+{% comment %} Tags such as "success,email,verified" pick the label style. {% endcomment %}
+<span class="tag{% if 'success' in attrs.tags %} tag--ok{% elif 'warning' in attrs.tags or 'danger' in attrs.tags %} tag--warn{% endif %}"{% if attrs.title %} title="{{ attrs.title }}"{% endif %}>{% slot %}{% endslot %}</span>

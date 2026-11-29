@@ -1,8 +1,12 @@
 {% load allauth %}
-<form method="{{ attrs.method }}"
+<form class="auth__form" method="{{ attrs.method }}"
       {% if attrs.action %}action="{{ attrs.action }}"{% endif %}>
     {% slot body %}
     {% endslot %}
-    {% slot actions %}
-    {% endslot %}
+    {% if slots.actions %}
+    <div class="form-actions">
+        {% slot actions %}
+        {% endslot %}
+    </div>
+    {% endif %}
 </form>

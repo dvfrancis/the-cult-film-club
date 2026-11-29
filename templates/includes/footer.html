@@ -1,0 +1,19 @@
+{% with url_name=request.resolver_match.url_name %}
+<footer class="footer">
+  <p class="footer__brand" aria-hidden="true">The Cult Film Club</p>
+  <nav class="footer__nav" aria-label="Footer">
+    <ul>
+      <li><a href="{% url 'about' %}"{% if url_name == 'about' %} aria-current="page"{% endif %}>About</a></li>
+      <li><a href="{% url 'contact_us' %}"{% if url_name == 'contact_us' %} aria-current="page"{% endif %}>Contact</a></li>
+      <li><a href="{% url 'newsletter_signup' %}"{% if url_name == 'newsletter_signup' %} aria-current="page"{% endif %}>Newsletter</a></li>
+      <li><a href="{% url 'privacy' %}"{% if url_name == 'privacy' %} aria-current="page"{% endif %}>Privacy policy</a></li>
+      <li><button class="footer__cookies" type="button" data-cookie-open aria-controls="consent">Cookie settings</button></li>
+    </ul>
+  </nav>
+  <p class="footer__credit">
+    Built by <a href="https://www.dominicfrancis.co.uk/">Dominic Francis</a>.
+    Source on <a href="https://github.com/dvfrancis/the-cult-film-club">GitHub</a>.
+  </p>
+  <p class="footer__legal">&copy; {% now "Y" %} The Cult Film Club. An example shop built as a portfolio project. No real orders are taken.</p>
+</footer>
+{% endwith %}

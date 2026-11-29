@@ -1,0 +1,19 @@
+{% comment %}
+  Copy of crispy-bootstrap5 2025.6 bootstrap5/layout/field_errors_block.html.
+  The installed copy has no space between the id and class attributes on
+  the Django 5.2 branch, which the W3C validator reports as an error.
+  Only that space is changed. The wrapper id matches the input's
+  aria-describedby="<id>_error", so keep it if this file is updated.
+{% endcomment %}
+{% if form_show_errors and field.errors %}
+    {% if field.errors.field_id %}
+        {# Django 5.2+ #}
+        <div id="{{field.errors.field_id}}_error" class="invalid-feedback">
+    {% else %}
+        <div id="{{field.auto_id}}_error" class="invalid-feedback">
+    {% endif %}
+    {% for error in field.errors %}
+        <p id="error_{{ forloop.counter }}_{{ field.auto_id }}"><strong>{{ error }}</strong></p>
+    {% endfor %}
+    </div>
+{% endif %}

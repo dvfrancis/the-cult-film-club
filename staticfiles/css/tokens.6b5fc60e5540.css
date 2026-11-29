@@ -1,0 +1,44 @@
+/*
+  Design tokens for The Cult Film Club: the double-bill one-sheet.
+
+  Two-ink print: blood red and black on a dirty cream stock. Every colour
+  on the site comes from the three inks below or from tints of the ink.
+
+  Contrast, checked against WCAG 2.1:
+    ink on stock     14.2:1   any text
+    blood on stock    5.1:1   any text
+    stock on blood    5.1:1   any text
+    stock on ink     14.2:1   any text
+    ink on blood      2.8:1   never for text
+    blood on ink      2.8:1   never for text
+*/
+
+:root {
+  --stock: #ece0c4;
+  --ink: #17120f;
+  --blood: #b8141b;
+
+  /* Tints of the ink only, as a printer lays a screen */
+  --ink-a06: rgb(23 18 15 / 0.06);
+  --ink-a12: rgb(23 18 15 / 0.12);
+  --ink-a35: rgb(23 18 15 / 0.35);
+  --ink-a55: rgb(23 18 15 / 0.55);
+
+  --display: "League Gothic", "Archivo", sans-serif;
+  --text: "Archivo", sans-serif;
+
+  --gutter: clamp(16px, 3vw, 44px);
+  --rule: 3px;
+  --measure: 68ch;
+  --focus: var(--ink);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Halftone screens, built in CSS only */
+  --dots-ink: radial-gradient(circle, var(--ink) 0 1.3px, transparent 1.6px);
+  --dots-blood: radial-gradient(circle, var(--blood) 0 1.7px, transparent 2px);
+  --dots-stock: radial-gradient(circle, var(--stock) 0 1.2px, transparent 1.5px);
+
+  /* The paper is cream in every light: the print never inverts */
+  color-scheme: light;
+}

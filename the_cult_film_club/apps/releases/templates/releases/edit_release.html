@@ -1,34 +1,46 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block extra_meta %}
-<meta name="description"
-    content="Edit the details of '{{ release.title }}', including title, price, stock, and images.">
-<meta name="keywords" content="edit release, film release, update product, manage film, The Cult Film Club">
+<meta name="robots" content="noindex">
 {% endblock %}
-{% block extra_title %}
-Edit "{{ release.title }}"
+
+{% block extra_title %}Edit "{{ release.title }}"{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
 {% endblock %}
+
+{% block body_class %}page-staff{% endblock %}
+
 {% block content %}
-<div class="container header-container p-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10">
-            <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white">
-                <h2 class="logo-font text-center mb-4">Edit "{{ release.title }}"</h2>
-                <hr>
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    <div class="d-flex flex-column flex-md-row justify-content-center align-items-center">
-                        <button type="submit" class="btn btn-success btn-sm rounded-1 mb-2 mx-2 text-uppercase">
-                            Save
-                        </button>
-                        <a href="{% url 'product_management' %}"
-                            class="btn btn-outline-black btn-sm rounded-1 mb-2 mx-2 text-uppercase">
-                            Cancel
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
+<div class="page staff">
+  <p class="staff__back">
+    <a class="link-quiet" href="{% url 'product_management' %}">{% include "includes/icon.html" with name="arrow" small=True extra="icon--flip" %} Product management</a>
+  </p>
+  <header class="page__head">
+    <h1 class="page__title">Edit "{{ release.title }}"</h1>
+    <p class="page__lede">
+      <a class="link-quiet" href="{% url 'release_details' release.id %}">View the release page</a>
+      <span aria-hidden="true">/</span>
+      <a class="link-quiet" href="{% url 'manage_images' release.id %}">Manage images</a>
+    </p>
+  </header>
+
+  {% if form.errors %}
+  <div class="notice notice--error staff__narrow" role="alert">
+    <span class="notice__level">Error</span>
+    <p>The changes were not saved. Check the fields marked below.</p>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="staff__form">
+    {% csrf_token %}
+    {{ form|crispy }}
+    <div class="form-actions staff__bar">
+      <button type="submit" class="btn btn--ink">Save changes</button>
+      <a href="{% url 'product_management' %}" class="btn btn--line">Cancel</a>
     </div>
+  </form>
 </div>
 {% endblock %}

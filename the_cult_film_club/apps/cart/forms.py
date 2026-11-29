@@ -2,36 +2,25 @@ from django import forms
 from django.utils import timezone
 from .models import Order, DiscountCode
 from django_countries.fields import CountryField
-from django_countries.widgets import CountrySelectWidget
 
 
-class AccessibleCountrySelectWidget(CountrySelectWidget):
+class AccessibleCountrySelectWidget(forms.Select):
+    """
+    Plain country select.
+
+    This was a django_countries CountrySelectWidget, which renders a flag
+    image with an inline style and an inline onchange handler. Those break
+    the rule that HTML, CSS and JavaScript stay in separate files, so the
+    flag went with the redesign in issue #106.
+    """
     def __init__(self, attrs=None):
         super().__init__(attrs)
-        self.attrs['class'] = 'form-control countryselectwidget form-select'
-
-    def create_option(
-        self, name, value, label, selected, index,
-        subindex=None, attrs=None
-    ):
-        option = super().create_option(
-            name, value, label, selected, index, subindex, attrs
-        )
-        return option
-
-    def render(self, name, value, attrs=None, renderer=None):
-        html = super().render(name, value, attrs, renderer)
-        # Add alt text to flag image
-        html = html.replace(
-            '<img class="country-select-flag"',
-            '<img class="country-select-flag" alt="Country flag"'
-        )
-        return html
+        self.attrs['class'] = 'form-select'
 
 
 class OrderForm(forms.ModelForm):
     """
-    Accessible order form with visible labels, placeholders,
+    Accessible order form with visible labels,
     required field indicators, and custom styling.
     """
 
@@ -62,16 +51,10 @@ class OrderForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        placeholders = {
-            'full_name': 'Full Name',
-            'email': 'Email Address',
-            'phone_number': 'Phone Number',
-            'postcode': 'Postal Code',
-            'town_or_city': 'Town or City',
-            'street_address1': 'Street Address 1',
-            'street_address2': 'Street Address 2',
-            'county': 'County',
-        }
+        # Every field has a visible label, so placeholders that repeated
+        # the label were dropped with the redesign in issue #106.
+        self.fields['street_address1'].label = 'Address line 1'
+        self.fields['street_address2'].label = 'Address line 2'
 
         self.fields['full_name'].widget.attrs['autofocus'] = True
 
@@ -79,12 +62,7 @@ class OrderForm(forms.ModelForm):
             if field_name == 'country':
                 continue  # Country widget handled above
 
-            placeholder = placeholders.get(field_name, '')
-            if field.required:
-                placeholder += ' *'
-
             field.widget.attrs.update({
-                'placeholder': placeholder,
                 'class': 'stripe-style-input form-control',
             })
 

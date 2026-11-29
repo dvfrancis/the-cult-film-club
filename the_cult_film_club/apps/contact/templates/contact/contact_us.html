@@ -1,47 +1,37 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block extra_meta %}
 <meta name="description"
-    content="Get in touch with The Cult Film Club for enquiries, feedback, or support. We value your input and are here to assist you.">
+    content="Contact The Cult Film Club with an enquiry, feedback, a question about an order or a request about your personal data.">
 <meta name="keywords" content="contact us, customer support, feedback, inquiries, The Cult Film Club">
 {% endblock %}
 
-{% block extra_title %}Contact Us{% endblock %}
+{% block extra_title %}Contact us{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/content.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="container header-container center-wrapper my-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-10 col-lg-8">
-            <section class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white">
-                <div class="text-center mb-4">
-                    <h2 class="logo-font mb-3">Contact Us</h2>
-                    <p class="text-muted mb-0">
-                        We'd love to hear from you. Fill out the form below and we’ll respond as soon as possible.
-                    </p>
-                </div>
-                <hr class="mb-4">
+{# Messages from the view (sent, or please correct) show as toasts in base.html #}
+<div class="page page--narrow">
+  <header class="page__head">
+    <h1 class="page__title">Contact us</h1>
+    <p class="page__lede">Send a question, some feedback or a note about an
+      order. We will reply to the email address you give.</p>
+  </header>
 
-                {% if messages %}
-                <div class="mb-3">
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }} text-center" role="alert">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-                {% endif %}
+  <p class="contact-note">Use this form for requests about your personal
+    data too, such as a copy of it or its deletion. The
+    <a href="{% url 'privacy' %}">privacy policy</a> explains your rights.</p>
 
-                <form method="post" novalidate aria-label="Contact Form">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    <div class="text-center mt-4">
-                        <button type="submit" class="logo-font btn btn-success px-5 py-2">
-                            Send
-                        </button>
-                    </div>
-                </form>
-            </section>
-        </div>
+  <form class="panel" method="post" novalidate aria-label="Contact form">
+    {% csrf_token %}
+    {{ form|crispy }}
+    <div class="form-actions">
+      <button type="submit" class="btn btn--ink">Send message</button>
     </div>
+  </form>
 </div>
 {% endblock %}

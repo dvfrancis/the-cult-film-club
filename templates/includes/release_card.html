@@ -1,0 +1,21 @@
+{% comment %}
+  Release card for an .hb-grid. Expects `release`.
+  The title is an h3, so put the grid under an h2.
+{% endcomment %}
+<li class="hb">
+  {% with image=release.featured_image %}
+  <a class="hb__cover" href="{% url 'release_details' release.id %}" tabindex="-1" aria-hidden="true">
+    <img src="{% if image %}{{ image.image.url }}{% else %}{{ MEDIA_URL }}site/holding_image{% endif %}"
+         alt="{{ release.title }} cover" width="500" height="627" loading="lazy">
+  </a>
+  {% endwith %}
+  <h3 class="hb__title"><a href="{% url 'release_details' release.id %}">{{ release.title }}</a></h3>
+  <p class="hb__credit">{% if release.director %}{{ release.director }}, {% endif %}{{ release.release_date|date:"Y" }}</p>
+  {% if release.edition or release.resolution %}
+  <p class="hb__edition">{{ release.edition|default:"" }}{% if release.edition and release.resolution %}, {% endif %}{{ release.resolution|default:"" }}</p>
+  {% endif %}
+  <p class="hb__stub">
+    <span class="hb__price">£{{ release.price }}</span>
+    <a class="hb__more" href="{% url 'release_details' release.id %}">Details<span class="vh">: {{ release.title }}</span></a>
+  </p>
+</li>

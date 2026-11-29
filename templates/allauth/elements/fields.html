@@ -1,1 +1,6 @@
-{{ attrs.form.as_p }}
+{% comment %}
+  Renders a whole allauth form through crispy_forms (bootstrap5 pack),
+  whose classes components.css styles. Errors print under each control
+  and non-field errors print in an .alert-danger box above the fields.
+{% endcomment %}
+{{ attrs.form|crispy }}

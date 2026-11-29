@@ -1,313 +1,272 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{# Meta tags for SEO and social #}
 {% block extra_meta %}
 <meta name="description"
-  content="Explore the details of {{ release.title }}. Discover its description, special features, and production details. Add to your wishlist or cart.">
-<meta name="keywords"
-  content="Release Details, {{ release.title }}, Film Club, Wishlist, Cart, Special Features, Production Details, Film Genre, Film Director">
+  content="{{ release.title }}{% if release.director %}, directed by {{ release.director }}{% endif %}, {{ release.release_date|date:'Y' }}. Edition, packaging, censorship history and special features. Buy it or save it to your Collector's Vault.">
 {% endblock %}
 
-{% block extra_title %}Details for "{{ release.title }}"{% endblock %}
+{% block extra_title %}{{ release.title }}{% if release.edition %}, {{ release.edition }}{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/releases.css' %}">
+{% endblock %}
+
+{% block body_class %}page-release{% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4 px-0">
-  <div class="container header-container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-10 col-lg-8">
-        <div class="card shadow-lg rounded-3 border-0 p-0 bg-white">
-          {# IMAGES CAROUSEL or fallback image #}
-          <div class="text-center pt-3 pt-md-5 px-2 px-md-4">
-            {% if release.images.exists %}
-            <div id="releaseCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
-              <div class="carousel-inner">
-                {% for img in release.images.all %}
-                <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                  <img class="d-block mx-auto rounded shadow img-fluid" src="{{ img.image.url }}"
-                    alt="{{ release.title }} image {{ forloop.counter }}">
-                </div>
-                {% endfor %}
-              </div>
-              {% if release.images.count > 1 %}
-              <button class="carousel-control-prev" type="button" data-bs-target="#releaseCarousel"
-                data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+<article class="page sheet" aria-labelledby="release-title">
+
+  <div class="sheet__top">
+    {# ---------- Artwork ---------- #}
+    <div class="sheet__art">
+      {% with images=release.images.all %}
+      {% if images %}
+      <figure class="sheet__cover">
+        {% with first=images.0 %}
+        <img id="sheet-main-image" src="{{ first.image.url }}"
+             alt="{% if first.caption %}{{ first.caption }}{% else %}{{ release.title }} cover{% endif %}"
+             width="500" height="627" fetchpriority="high">
+        {% endwith %}
+      </figure>
+      {% if images|length > 1 %}
+      <ul class="sheet__thumbs" aria-label="More images of {{ release.title }}">
+        {% for img in images %}
+        <li>
+          <a class="sheet__thumb" href="{{ img.image.url }}" data-gallery-src="{{ img.image.url }}"
+             data-gallery-alt="{% if img.caption %}{{ img.caption }}{% else %}{{ release.title }} image {{ forloop.counter }}{% endif %}"
+             {% if forloop.first %}aria-current="true"{% endif %}>
+            <img src="{{ img.image.url }}" alt="" width="500" height="627" loading="lazy">
+            <span class="vh">Show image {{ forloop.counter }}{% if img.caption %}: {{ img.caption }}{% endif %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% else %}
+      <figure class="sheet__cover">
+        <img src="{{ MEDIA_URL }}site/holding_image" alt="No artwork yet for {{ release.title }}"
+             width="500" height="627">
+      </figure>
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    {# ---------- Title, specs and the stub ---------- #}
+    <div class="sheet__text">
+      <h1 class="sheet__title" id="release-title">{{ release.title }}</h1>
+      <p class="sheet__credit">
+        {% if release.director %}Directed by {{ release.director }}, {% endif %}{{ release.release_date|date:"Y" }}{% if release.genre %}. {{ release.genre }}{% if release.subgenre %}, {{ release.subgenre|lower }}{% endif %}{% elif release.subgenre %}. {{ release.subgenre }}{% endif %}.
+      </p>
+
+      <div class="score">
+        {% if release.average_rating %}
+        <p class="score__value">
+          <span class="score__num">{{ release.average_rating|floatformat:"-1" }}</span>
+          <span class="score__of">out of 5 from {{ release.ratings.count }} rating{{ release.ratings.count|pluralize }}</span>
+        </p>
+        <span class="stars" aria-hidden="true">
+          {% for _ in full_stars_range %}{% include "includes/icon.html" with name="star" extra="icon--fill" %}{% endfor %}
+          {% if has_half_star %}<span class="stars__half">{% include "includes/icon.html" with name="star" %}{% include "includes/icon.html" with name="star" extra="icon--fill" %}</span>{% endif %}
+          {% for _ in empty_stars_range %}{% include "includes/icon.html" with name="star" %}{% endfor %}
+        </span>
+        {% else %}
+        <p class="score__value"><span class="score__of">Not rated yet</span></p>
+        {% endif %}
+      </div>
+
+      <dl class="specs sheet__specs">
+        {% if release.edition %}<div><dt>Edition</dt><dd>{{ release.edition }}</dd></div>{% endif %}
+        {% if release.resolution %}<div><dt>Disc</dt><dd>{{ release.resolution }}</dd></div>{% endif %}
+        {% if release.packaging %}<div><dt>Packaging</dt><dd>{{ release.packaging }}</dd></div>{% endif %}
+        {% if release.censor_status %}<div><dt>Censorship</dt><dd>{{ release.censor_status }}</dd></div>{% endif %}
+        {% if release.special_features %}<div><dt>Extras</dt><dd class="prose sheet__extras">{{ release.special_features|safe }}</dd></div>{% endif %}
+        {% if release.release_date %}<div><dt>Released</dt><dd>{{ release.release_date|date:"j F Y" }}</dd></div>{% endif %}
+        <div><dt>Copies</dt><dd>{% if release.copies_available == 0 %}Sold out{% else %}{{ release.copies_available }} available{% endif %}</dd></div>
+      </dl>
+
+      <div class="stub sheet__stub">
+        <p class="stub__price">
+          <span class="stub__label">Admit one</span>
+          <span class="stub__amount">£{{ release.price }}</span>
+          <span class="stub__stock">{% if release.copies_available == 0 %}Sold out{% elif release.copies_available < 10 %}{{ release.copies_available }} left{% else %}In stock{% endif %}</span>
+        </p>
+        <form class="stub__action" action="{% url 'add_to_cart' release.id %}" method="POST"
+              aria-label="Add {{ release.title }} to basket">
+          {% csrf_token %}
+          <div class="sheet__qty">
+            <label class="field__label" for="id_qty_{{ release.id }}">Quantity</label>
+            {# base.js finds the stepper through .input-group and these ids #}
+            <div class="input-group" role="group" aria-label="Quantity">
+              <button type="button" class="decrement-qty" data-item_id="{{ release.id }}"
+                      id="decrement-qty_{{ release.id }}"
+                      {% if release.copies_available == 0 %}disabled{% endif %}>
+                {% include "includes/icon.html" with name="minus" small=True %}
+                <span class="vh">Decrease quantity</span>
               </button>
-              <button class="carousel-control-next" type="button" data-bs-target="#releaseCarousel"
-                data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <input class="qty_input" type="number" name="quantity"
+                     value="{% if release.copies_available == 0 %}0{% else %}1{% endif %}"
+                     min="{% if release.copies_available == 0 %}0{% else %}1{% endif %}"
+                     max="{{ release.copies_available }}" data-item_id="{{ release.id }}"
+                     id="id_qty_{{ release.id }}"
+                     {% if release.copies_available == 0 %}disabled{% endif %}>
+              <button type="button" class="increment-qty" data-item_id="{{ release.id }}"
+                      id="increment-qty_{{ release.id }}"
+                      {% if release.copies_available == 0 %}disabled{% endif %}>
+                {% include "includes/icon.html" with name="plus" small=True %}
+                <span class="vh">Increase quantity</span>
               </button>
-              {% endif %}
             </div>
-            {% else %}
-            <img class="card-img-top img-fluid rounded shadow mb-3"
-              src="{{ MEDIA_URL }}site/holding_image"
-              alt="Placeholder image for {{ release.title }}">
-            {% endif %}
           </div>
-          {# TITLE & BADGES #}
-          <div class="card-body p-4">
-            <h2 class="mb-3 font-weight-bold logo-font  text-center">
-              {{ release.title }}
-            </h2>
-            <div class="mb-3 text-center">
-              {% if release.genre %}
-              <span class="badge bg-dark me-2">{{ release.genre }}</span>
-              {% endif %}
-              {% if release.subgenre %}
-              <span class="badge bg-secondary">{{ release.subgenre }}</span>
-              {% endif %}
-            </div>
+          <button type="submit" class="btn btn--red add-to-cart-btn"
+                  {% if release.copies_available == 0 %}disabled{% endif %}>
+            {% include "includes/icon.html" with name="basket" %}
+            {% if release.copies_available == 0 %}Sold out{% else %}Add to basket{% endif %}
+          </button>
+          <input type="hidden" name="redirect_url" value="{{ request.path }}">
+        </form>
+      </div>
 
-            {# PRODUCTION DETAILS SUMMARY #}
-            <div class="mb-3 text-center small text-muted">
-              {% if release.director %}<span><strong>Directed by </strong> {{ release.director }}</span>{% endif %}
-              {% if release.release_date %} | {{ release.release_date|date:"Y" }}{% endif %}
-            </div>
-
-            {# STAR RATING DISPLAY #}
-            <p class="lead mb-3 text-center">
-              {% if release.average_rating %}
-              <span class="star-rating align-middle">
-                {% for _ in full_stars_range %}
-                <span class="star-filled" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
-                {% endfor %}
-                {% if has_half_star %}
-                <span class="star-filled"><i class="fa-solid fa-star-half"></i></span>
-                {% endif %}
-                {% for _ in empty_stars_range %}
-                {% endfor %}
-              </span>
-              {% else %}
-              <span class="star-rating align-middle">Not rated</span>
-              {% endif %}
-
-            </p>
-
-            {# PRICE & STOCK STATUS #}
-            <div class="mb-3 text-center">
-              <span class="lead font-weight-bold me-3">£{{ release.price }}</span>
-              {% if release.copies_available == 0 %}
-              <span class=" availability" role="alert">Out of stock</span>
-              {% elif release.copies_available < 10 %}
-              <span class="text-warning availability">{{ release.copies_available }} left</span>
-              {% else %}
-              <span class="text-success availability">{{ release.copies_available }} available</span>
-              {% endif %}
-            </div>
-
-            {# ADD TO CART FORM WITH QUANTITY CONTROLS #}
-            <div
-              class="bg-white border-0 d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
-              <form class="form d-flex align-items-center" action="{% url 'add_to_cart' release.id %}" method="POST"
-                aria-label="Add {{ release.title }} to cart">
-                {% csrf_token %}
-                <div class="input-group input-group-sm quantity-group" role="spinbutton" aria-valuemin="0"
-                  aria-valuemax="{{ release.copies_available }}" aria-valuenow="1" aria-label="Quantity selector">
-                  <button type="button" class="decrement-qty btn btn-outline-black btn-sm rounded-0"
-                    data-item_id="{{ release.id }}" id="decrement-qty_{{ release.id }}"
-                    {% if release.copies_available == 0 %}disabled{% endif %} aria-label="Decrease quantity">
-                    <span class="icon"><i class="fas fa-minus"></i></span>
-                  </button>
-                  <input class="form-control form-control-sm qty_input text-center quantity-input" type="number"
-                    name="quantity" value="{% if release.copies_available == 0 %}0{% else %}1{% endif %}"
-                    min="{% if release.copies_available == 0 %}0{% else %}1{% endif %}"
-                    max="{{ release.copies_available }}" data-item_id="{{ release.id }}" id="id_qty_{{ release.id }}"
-                    {% if release.copies_available == 0 %}disabled{% endif %} aria-label="Quantity input">
-                  <button type="button" class="increment-qty btn btn-outline-black btn-sm rounded-0"
-                    data-item_id="{{ release.id }}" id="increment-qty_{{ release.id }}"
-                    {% if release.copies_available == 0 %}disabled{% endif %} aria-label="Increase quantity">
-                    <span class="icon"><i class="fas fa-plus"></i></span>
-                  </button>
-                </div>
-                <input type="submit" class="btn btn-outline-black rounded-0 text-uppercase add-to-cart-btn ms-2"
-                  value="Add" {% if release.copies_available == 0 %}disabled{% endif %}>
-                <input type="hidden" name="redirect_url" value="{{ request.path }}">
-              </form>
-            </div>
-
-            {# WISHLIST BUTTON AND MODAL (AUTHENTICATED USERS ONLY) #}
-            <div class="text-center">
-              {% if user.is_authenticated %}
-              <button class="btn btn-success text-uppercase mt-3 mb-4" data-bs-toggle="modal" data-bs-target="#wishlistModal"
-                aria-haspopup="dialog" aria-controls="wishlistModal" aria-expanded="false">
-                Add to Wishlist
-              </button>
-
-              <div class="modal fade" id="wishlistModal" tabindex="-1" aria-labelledby="wishlistModalLabel"
-                aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                  <div class="modal-content">
-                    <form method="POST" action="{% url 'add_to_wishlist' release.id %}">
-                      {% csrf_token %}
-                      <input type="hidden" name="title" value="{{ release.id }}">
-                      {% if wishlist_form.errors %}
-                      <div class="alert alert-danger">
-                        {{ wishlist_form.errors }}
-                      </div>
-                      {% endif %}
-                      <div class="modal-header">
-                        <h5 class="modal-title" id="wishlistModalLabel">Add to Wishlist</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                      </div>
-                      <div class="modal-body">
-                        {% if user_wishlists.exists %}
-                        <div class="mb-3">
-                          <label for="wishlist-select" class="form-label">Choose your wishlist:</label>
-                          <select name="wishlist_id" id="wishlist-select" class="form-select">
-                            {% for wl in user_wishlists %}
-                            <option value="{{ wl.id }}">{{ wl.name }}</option>
-                            {% endfor %}
-                          </select>
-                        </div>
-                        {% else %}
-                        <p class="mb-4 text-center">You don't have any wishlists, so a new one called 'My Wishlist' will be created automatically.</p>
-                        {% endif %}
-
-                        <p class="mb-3">{{ wishlist_form.priority.label_tag }}<br><br>{{ wishlist_form.priority }}</p>
-                        <p class="mb-3">{{ wishlist_form.notes.label_tag }}<br><br>{{ wishlist_form.notes }}</p>
-                      </div>
-                      <div class="modal-footer">
-                        <button type="button" class="btn text-uppercase btn-outline-black" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn text-uppercase btn-success">Add to Wishlist</button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              </div>
-              {% endif %}
-            </div>
-
-            {# DESCRIPTION SECTION #}
-            <div class="section-bg-red section-rounded mt-4">
-              <h4 class="mb-2 ">Description</h4>
-              <span class="detail-text">{{ release.description|safe }}</span>
-            </div>
-
-            {# SPECIAL FEATURES SECTION #}
-            <div class="section-bg-black section-rounded">
-              <h4 class="mb-2 ">Special Features</h4>
-              <div class="ms-3 mb-3">
-                <span class="detail-text">{{ release.special_features|safe }}</span>
-              </div>
-            </div>
-
-            {# PRODUCTION DETAILS LIST #}
-            <div class="section-bg-red section-rounded">
-              <h4 class="mb-2 ">Production Details</h4>
-              <ul class="list-unstyled mb-2 detail-text">
-                {% if release.director %}<li><strong>Director:</strong> {{ release.director }}</li>{% endif %}
-                {% if release.genre %}<li><strong>Genre:</strong> {{ release.genre }}</li>{% endif %}
-                {% if release.subgenre %}<li><strong>Subgenre:</strong> {{ release.subgenre }}</li>{% endif %}
-                {% if release.resolution %}<li><strong>Resolution:</strong> {{ release.resolution }}</li>{% endif %}
-                {% if release.edition %}<li><strong>Edition:</strong> {{ release.edition }}</li>{% endif %}
-                {% if release.censor_status %}<li><strong>Censor Status:</strong> {{ release.censor_status }}</li>
-                {% endif %}
-                {% if release.packaging %}<li><strong>Packaging:</strong> {{ release.packaging }}</li>{% endif %}
-                {% if release.release_date %}<li><strong>Original Release Date:</strong>
-                  {{ release.release_date|date:"j F Y" }}
-                </li>{% endif %}
-              </ul>
-            </div>
-
-            {# USER REVIEWS #}
-            <div class="section-bg-black section-rounded">
-              <h4 class="mb-4 detail-text">User Reviews</h4>
-              {% for review in release.ratings.all %}
-              <div class="border rounded p-3 mb-2 bg-white">
-                <strong>{{ review.user.username }}</strong>
-                <span class="star-rating ms-2">
-                  {% for i in "xxxxx" %}
-                  {% if forloop.counter <= review.rating %}
-                  <span class="star-filled" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
-                  {% else %}
-                  <span class="star-empty" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
-                  {% endif %}
-                  {% endfor %}
-                </span>
-                <small class="text-muted ms-2">{{ review.date_added|date:"j M Y" }}</small>
-                <div class="mt-2">{{ review.review|safe }}</div>
-              </div>
-              {% empty %}
-              <p class="detail-text">No reviews yet.</p>
+      {# ---------- The Collector's Vault ---------- #}
+      {% if user.is_authenticated %}
+      <details class="vault"{% if wishlist_form.errors %} open{% endif %}>
+        <summary class="vault__toggle">
+          {% include "includes/icon.html" with name="heart" %}
+          Save to the Collector's Vault
+          {% include "includes/icon.html" with name="chevron" small=True extra="vault__chevron" %}
+        </summary>
+        <form class="vault__form" method="POST" action="{% url 'add_to_wishlist' release.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="title" value="{{ release.id }}">
+          {% if wishlist_form.errors %}
+          <div class="notice notice--error" role="alert">
+            <span class="notice__level">Error</span>
+            {{ wishlist_form.errors }}
+          </div>
+          {% endif %}
+          {% if user_wishlists.exists %}
+          <div class="field">
+            <label for="wishlist-select" class="field__label">Wishlist</label>
+            <select name="wishlist_id" id="wishlist-select" class="field__input">
+              {% for wl in user_wishlists %}
+              <option value="{{ wl.id }}">{{ wl.name }}</option>
               {% endfor %}
-              {# Only show delete option if user has rated #}
-              {% if user.is_authenticated and user_rating %}
-              <form method="post" action="{% url 'delete_rating' release.id %}" class="d-inline-block mt-2"
-                onsubmit="return confirm('Are you sure you want to delete your rating?');"
-                aria-label="Delete your rating">
-                {% csrf_token %}
-                <button type="submit" class="text-uppercase btn btn-danger btn-sm">Delete Your Rating</button>
-              </form>
-              {% endif %}
-            </div>
-
-            {# AVERAGE RATING AND USER RATING FORM #}
-            <div class="section-bg-red section-rounded">
-              {% if user.is_authenticated %}
-              <h5 class="mb-4 release-header">{% if user_rating %}Edit{% else %}Add{% endif %} Your Rating</h5>
-              <form method="post" aria-label="Submit your rating">
-                {% csrf_token %}
-                {{ rating_form|crispy }}
-                <button type="submit" name="rating_submit" class="text-uppercase btn btn-success">
-                  {% if user_rating %}Update{% else %}Submit{% endif %}
-                </button>
-              </form>
-              {% else %}
-              <p>
-                <a href="{% url 'account_login' %}?next={{ request.path }}" class="detail-text">Log in</a><span
-                  class="detail-text"> to add or edit your rating.</span>
-              </p>
-              {% endif %}
-            </div>
-
-            {# SOCIAL SHARE BUTTONS #}
-            <div class="my-4 social-share d-flex justify-content-center gap-3" role="region"
-              aria-label="Social share buttons">
-              <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank"
-                rel="noopener" class="text-primary" aria-label="Share on Facebook">
-                <i class="social-colour fab fa-facebook fa-lg"></i>
-              </a>
-              <a href="https://instagram.com/" target="_blank" rel="noopener" class="" aria-label="Share on Instagram">
-                <i class="social-colour fab fa-instagram fa-lg"></i>
-              </a>
-              <a href="https://www.threads.net/intent/post?text={{ release.title|urlencode }}%20{{ request.build_absolute_uri }}"
-                target="_blank" rel="noopener" class="text-dark" aria-label="Share on Threads">
-                <i class="social-colour fa-brands fa-threads fa-lg"></i>
-              </a>
-              <a href="https://reddit.com/submit?url={{ request.build_absolute_uri }}&title={{ release.title|urlencode }}"
-                target="_blank" rel="noopener" class="" aria-label="Share on Reddit">
-                <i class="social-colour fab fa-reddit fa-lg"></i>
-              </a>
-              <a href="mailto:?subject={{ release.title|urlencode }}&body={{ request.build_absolute_uri }}" class=""
-                aria-label="Share by Email">
-                <i class="social-colour fas fa-envelope fa-lg"></i>
-              </a>
-            </div>
-
-            {# PREVIOUS / NEXT NAVIGATION #}
-            <div class="d-flex justify-content-between mt-4">
-              {% if prev_release %}
-              <a href="{% url 'release_details' prev_release.pk %}" class="btn black-btn mx-2"
-                aria-label="Previous Release: {{ prev_release.title }}">
-                &larr; Previous Release
-              </a>
-              {% endif %}
-              {% if next_release %}
-              <a href="{% url 'release_details' next_release.pk %}" class="btn black-btn ms-auto"
-                aria-label="Next Release: {{ next_release.title }}">
-                Next Release &rarr;
-              </a>
-              {% endif %}
-            </div>
-
+            </select>
           </div>
+          {% else %}
+          <p class="vault__note">You have no wishlist yet, so we will start one called "My Wishlist".</p>
+          {% endif %}
+          {{ wishlist_form.priority|as_crispy_field }}
+          {{ wishlist_form.notes|as_crispy_field }}
+          <div class="form-actions">
+            <button type="submit" class="btn btn--ink">Save to the Vault</button>
+          </div>
+        </form>
+      </details>
+      {% else %}
+      <p class="vault__login">
+        {% include "includes/icon.html" with name="heart" small=True %}
+        <a href="{% url 'account_login' %}?next={{ request.path }}">Log in</a> to save this film to your Collector's Vault.
+      </p>
+      {% endif %}
 
-        </div>
-      </div> 
-
+      {# ---------- Sharing: plain links, no tracking scripts ---------- #}
+      <div class="share">
+        <h2 class="share__title">Share this film</h2>
+        <ul class="share__list">
+          <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">Facebook<span class="vh"> (opens in a new tab)</span></a></li>
+          <li><a href="https://www.threads.net/intent/post?text={{ release.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">Threads<span class="vh"> (opens in a new tab)</span></a></li>
+          <li><a href="https://reddit.com/submit?url={{ request.build_absolute_uri|urlencode }}&amp;title={{ release.title|urlencode }}" target="_blank" rel="noopener">Reddit<span class="vh"> (opens in a new tab)</span></a></li>
+          <li><a href="mailto:?subject={{ release.title|urlencode }}&amp;body={{ request.build_absolute_uri|urlencode }}">Email</a></li>
+        </ul>
+      </div>
     </div>
   </div>
-</div> 
+
+  {# ---------- About the film ---------- #}
+  {% if release.description %}
+  <section class="section sheet__about" aria-labelledby="about-title">
+    <h2 class="section__title" id="about-title">About the film</h2>
+    <div class="prose">{{ release.description|safe }}</div>
+  </section>
+  {% endif %}
+
+  {# ---------- Ratings and reviews ---------- #}
+  <section class="section reviews" aria-labelledby="reviews-title">
+    <h2 class="section__title" id="reviews-title">Ratings and reviews</h2>
+
+    <div class="reviews__grid">
+      <div class="reviews__list">
+        {% for review in release.ratings.all %}
+        <article class="review" aria-label="Review by {{ review.user.username }}">
+          <header class="review__head">
+            <p class="review__who">{{ review.user.username }}</p>
+            <p class="review__score">
+              <span class="stars" aria-hidden="true">
+                {% for i in "xxxxx" %}{% if forloop.counter <= review.rating %}{% include "includes/icon.html" with name="star" small=True extra="icon--fill" %}{% else %}{% include "includes/icon.html" with name="star" small=True %}{% endif %}{% endfor %}
+              </span>
+              <span class="vh">Rated {{ review.rating }} out of 5</span>
+            </p>
+            <p class="review__date"><time datetime="{{ review.date_added|date:'Y-m-d' }}">{{ review.date_added|date:"j M Y" }}</time></p>
+          </header>
+          {% if review.review %}
+          <div class="prose review__body">{{ review.review|safe }}</div>
+          {% endif %}
+        </article>
+        {% empty %}
+        <p class="reviews__none">No reviews yet.{% if user.is_authenticated %} Yours could be the first.{% endif %}</p>
+        {% endfor %}
+
+        {% if user.is_authenticated and user_rating %}
+        <form method="post" action="{% url 'delete_rating' release.id %}" class="reviews__delete"
+              data-confirm="Delete your rating for {{ release.title }}? This cannot be undone.">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--line btn--small">Delete your rating</button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div class="panel reviews__form">
+        {% if user.is_authenticated %}
+        <h3 class="reviews__form-title">{% if user_rating %}Edit{% else %}Add{% endif %} your rating</h3>
+        <form method="post" aria-label="Submit your rating" novalidate>
+          {% csrf_token %}
+          {{ rating_form|crispy }}
+          <div class="form-actions">
+            <button type="submit" name="rating_submit" class="btn btn--ink">
+              {% if user_rating %}Update rating{% else %}Submit rating{% endif %}
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <h3 class="reviews__form-title">Rate this film</h3>
+        <p><a href="{% url 'account_login' %}?next={{ request.path }}">Log in</a> to add or edit your rating.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Previous and next ---------- #}
+  {% if prev_release or next_release %}
+  <nav class="sheet__nav" aria-label="More films">
+    {% if prev_release %}
+    <a class="sheet__step" href="{% url 'release_details' prev_release.pk %}" rel="prev">
+      <span class="sheet__step-dir">{% include "includes/icon.html" with name="arrow" small=True extra="icon--flip" %} Previous film</span>
+      <span class="sheet__step-title">{{ prev_release.title }}</span>
+    </a>
+    {% endif %}
+    {% if next_release %}
+    <a class="sheet__step sheet__step--next" href="{% url 'release_details' next_release.pk %}" rel="next">
+      <span class="sheet__step-dir">Next film {% include "includes/icon.html" with name="arrow" small=True %}</span>
+      <span class="sheet__step-title">{{ next_release.title }}</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</article>
+{% endblock %}
+
+{% block postloadjs %}
+{{ block.super }}
+<script src="{% static 'js/releases.js' %}" defer></script>
 {% endblock %}

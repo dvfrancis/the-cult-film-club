@@ -1,0 +1,85 @@
+{% with url_name=request.resolver_match.url_name sort=request.GET.sort direction=request.GET.direction %}
+<header class="masthead">
+  <p class="strip">
+    <span>Free UK delivery on orders over £{{ free_delivery_threshold|default:"100" }}</span>
+    <span>Secure checkout by Stripe</span>
+    <span>Special editions, uncut and boxed</span>
+  </p>
+
+  <div class="masthead__bar">
+    <a class="brand" href="{% url 'home' %}" aria-label="The Cult Film Club, home"{% if url_name == 'home' %} aria-current="page"{% endif %}>
+      <span class="brand__small" aria-hidden="true">The</span>
+      <span class="brand__big" aria-hidden="true">Cult Film</span>
+      <span class="brand__small brand__small--club" aria-hidden="true">Club</span>
+    </a>
+
+    {# The releases view reads the search term from the "q" parameter #}
+    <form class="search" role="search" action="{% url 'releases' %}" method="get">
+      <label class="vh" for="site-search">Search films</label>
+      <input class="search__input" id="site-search" name="q" type="search"
+             value="{{ request.GET.q|default:'' }}"
+             placeholder="Search title, director or genre" autocomplete="off">
+      <button class="search__go" type="submit">
+        {% include "includes/icon.html" with name="search" %}
+        <span class="vh">Search</span>
+      </button>
+    </form>
+
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list">
+        <li>
+          <a class="nav__link" href="{% url 'releases' %}"{% if url_name == 'releases' and not sort and not request.GET.q %} aria-current="page"{% endif %}>Films</a>
+        </li>
+        <li class="nav__menu">
+          <button class="nav__link nav__toggle{% if sort %} is-current{% endif %}" type="button"
+                  aria-expanded="false" aria-controls="explore-menu" data-menu-toggle>
+            Explore
+            {% include "includes/icon.html" with name="chevron" small=True %}
+          </button>
+          <ul class="menu" id="explore-menu" hidden>
+            <li><a href="{% url 'releases' %}?sort=rating&amp;direction=desc"{% if sort == 'rating' and direction == 'desc' %} aria-current="page"{% endif %}>Rating, highest first</a></li>
+            <li><a href="{% url 'releases' %}?sort=rating&amp;direction=asc"{% if sort == 'rating' and direction == 'asc' %} aria-current="page"{% endif %}>Rating, lowest first</a></li>
+            <li><a href="{% url 'releases' %}?sort=price&amp;direction=asc"{% if sort == 'price' and direction == 'asc' %} aria-current="page"{% endif %}>Price, lowest first</a></li>
+            <li><a href="{% url 'releases' %}?sort=price&amp;direction=desc"{% if sort == 'price' and direction == 'desc' %} aria-current="page"{% endif %}>Price, highest first</a></li>
+            <li><a href="{% url 'releases' %}?sort=copies_available&amp;direction=desc"{% if sort == 'copies_available' and direction == 'desc' %} aria-current="page"{% endif %}>Most copies in stock</a></li>
+            <li><a href="{% url 'releases' %}?sort=copies_available&amp;direction=asc"{% if sort == 'copies_available' and direction == 'asc' %} aria-current="page"{% endif %}>Fewest copies left</a></li>
+            <li><a href="{% url 'releases' %}?sort=director_last&amp;direction=asc"{% if sort == 'director_last' and direction == 'asc' %} aria-current="page"{% endif %}>Director, A to Z</a></li>
+            <li><a href="{% url 'releases' %}?sort=director_last&amp;direction=desc"{% if sort == 'director_last' and direction == 'desc' %} aria-current="page"{% endif %}>Director, Z to A</a></li>
+          </ul>
+        </li>
+        {% if request.user.is_authenticated %}
+        <li class="nav__menu">
+          <button class="nav__link nav__toggle{% if url_name == 'user_profile' or url_name == 'product_management' or url_name == 'discount_codes_management' %} is-current{% endif %}" type="button"
+                  aria-expanded="false" aria-controls="account-menu" data-menu-toggle>
+            Account
+            {% include "includes/icon.html" with name="chevron" small=True %}
+          </button>
+          <ul class="menu menu--end" id="account-menu" hidden>
+            <li><a href="{% url 'user_profile' %}"{% if url_name == 'user_profile' %} aria-current="page"{% endif %}>My profile</a></li>
+            {% if request.user.is_superuser %}
+            <li><a href="{% url 'product_management' %}"{% if url_name == 'product_management' %} aria-current="page"{% endif %}>Product management</a></li>
+            <li><a href="{% url 'discount_codes_management' %}"{% if url_name == 'discount_codes_management' %} aria-current="page"{% endif %}>Discount codes</a></li>
+            {% endif %}
+            <li class="menu__rule" role="presentation"></li>
+            <li><a href="{% url 'account_logout' %}">Log out</a></li>
+          </ul>
+        </li>
+        {% else %}
+        <li>
+          <a class="nav__link" href="{% url 'account_login' %}?next={% url 'user_profile' %}"{% if url_name == 'account_login' %} aria-current="page"{% endif %}>Log in</a>
+        </li>
+        <li>
+          <a class="nav__link" href="{% url 'account_signup' %}"{% if url_name == 'account_signup' %} aria-current="page"{% endif %}>Register</a>
+        </li>
+        {% endif %}
+        <li class="nav__item--basket">
+          <a class="nav__link nav__basket" href="{% url 'cart' %}"{% if url_name == 'cart' %} aria-current="page"{% endif %}>
+            {% include "includes/icon.html" with name="basket" %}
+            <span class="nav__basket-label">Basket</span>{% if total %} <span class="nav__total">£{{ total|floatformat:2 }}</span>{% endif %}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+{% endwith %}

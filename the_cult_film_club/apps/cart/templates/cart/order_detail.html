@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block extra_meta %}
 <meta name="description"
@@ -6,101 +7,109 @@
 <meta name="keywords" content="order confirmation, The Cult Film Club, cult cinema, physical media, film order">
 {% endblock %}
 
-{% block extra_head %}
-{% endblock %}
-
 {% block extra_title %}Order {{ order.order_number }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container header-container center-wrapper my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white text-center">
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Order confirmation</h1>
+    <p class="page__lede">Placed on {{ order.date|date:"j F Y" }}.</p>
+  </header>
 
-                <h2 class="logo-font mb-4">Order Confirmation</h2>
-
-                <div class="order-confirmation-wrapper p-3 border rounded bg-light mx-auto text-start">
-
-                    {# Order Summary #}
-                    <div class="mb-3">
-                        <div class="row mb-2">
-                            <div class="col-3 fw-bold">Order Number</div>
-                            <div class="col-9 text-end">{{ order.order_number }}</div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-3 fw-bold">Date</div>
-                            <div class="col-9 text-end">{{ order.date|date:"j M Y, H:i" }}</div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-3 fw-bold">Name</div>
-                            <div class="col-9 text-end">{{ order.full_name }}</div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-3 fw-bold">Email</div>
-                            <div class="col-9 text-end">{{ order.email }}</div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-3 fw-bold">Phone</div>
-                            <div class="col-9 text-end">{{ order.phone_number }}</div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-3 fw-bold">Address</div>
-                            <div class="col-9 text-end">
-                                {{ order.street_address1 }}<br>
-                                {% if order.street_address2 %}{{ order.street_address2 }}<br>{% endif %}
-                                {{ order.town_or_city }}<br>
-                                {% if order.county %}{{ order.county }}<br>{% endif %}
-                                {{ order.postcode }}<br>
-                                {{ order.country.name }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr>
-
-                    {# Items in order #}
-                    <div class="mt-0 mb-3">
-                        {% for item in order.lineitems.all %}
-                        <div class="row align-items-center mb-2">
-                            <div class="col-8">
-                                <strong>{{ item.release.title }}</strong><br>
-                                <span class="small">Price: £{{ item.release.price|floatformat:2 }}</span><br>
-                                <span class="small">Quantity: {{ item.quantity }}</span>
-                            </div>
-                            <div class="col-4 text-end">
-                                {% if item.release.featured_image %}
-                                <img src="{{ item.release.featured_image.image.url }}"
-                                    alt="Cover image of {{ item.release.title }}" class="img-fluid rounded mt-2">
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-
-                    <hr>
-
-                    {# Totals #}
-                    <div class="row mb-1">
-                        <div class="col-6 fw-bold">Subtotal</div>
-                        <div class="col-6 text-end">£{{ order.subtotal|floatformat:2 }}</div>
-                    </div>
-                    <div class="row mb-1">
-                        <div class="col-6 fw-bold">Delivery</div>
-                        <div class="col-6 text-end">£{{ order.delivery_cost|floatformat:2 }}</div>
-                    </div>
-                    <div class="row mb-1">
-                        <div class="col-6 fw-bold">Total</div>
-                        <div class="col-6 text-end">£{{ order.total|floatformat:2 }}</div>
-                    </div>
-
-                </div>
-
-                <a href="{% url 'user_profile' %}" class="btn d-block mx-auto btn-success text-uppercase rounded-1 btn-lg w-50 mt-4" aria-label="Back to My Profile">
-                    My Profile
-                </a>
-
-            </div>
+  <article class="receipt" aria-labelledby="receipt-title">
+    <div class="receipt__main">
+    <header class="receipt__head">
+      <h2 class="receipt__title" id="receipt-title">Order receipt</h2>
+      <dl class="receipt__meta">
+        <div>
+          <dt>Order number</dt>
+          <dd class="receipt__number">{{ order.order_number }}</dd>
         </div>
+        <div>
+          <dt>Date</dt>
+          <dd>{{ order.date|date:"j M Y, H:i" }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="receipt__part" aria-labelledby="lines-title">
+      <h3 class="receipt__part-title" id="lines-title">Films</h3>
+      <ul class="receipt__lines">
+        {% for item in order.lineitems.all %}
+        <li class="receipt__line">
+          {% if item.release.featured_image %}
+          <img class="receipt__cover" src="{{ item.release.featured_image.image.url }}"
+               alt="Cover of {{ item.release.title }}" width="500" height="627" loading="lazy">
+          {% else %}
+          <span class="receipt__cover receipt__cover--none" aria-hidden="true"></span>
+          {% endif %}
+          <p class="receipt__line-title">
+            {{ item.release.title }}
+            <span class="receipt__line-qty">{{ item.quantity }} &times; £{{ item.release.price|floatformat:2 }}</span>
+          </p>
+          <p class="receipt__line-total">£{{ item.lineitem_total|floatformat:2 }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <table class="table receipt__table receipt__totals">
+        <caption class="vh">Order totals</caption>
+        <tbody>
+          <tr>
+            <th scope="row">Subtotal</th>
+            <td class="num">£{{ order.subtotal|floatformat:2 }}</td>
+          </tr>
+          {% if order.discount_code %}
+          <tr>
+            <th scope="row">Discount ({{ order.discount_code }})</th>
+            <td class="num">&minus;£{{ order.discount|floatformat:2 }}</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <th scope="row">Delivery</th>
+            <td class="num">{% if order.delivery_cost > 0 %}£{{ order.delivery_cost|floatformat:2 }}{% else %}Free{% endif %}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total paid</th>
+            <td class="num receipt__grand">£{{ order.total|floatformat:2 }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
     </div>
+
+    <section class="receipt__stub" aria-labelledby="delivery-title">
+      <h3 class="receipt__part-title" id="delivery-title">Delivery</h3>
+      <address class="receipt__address">
+        {{ order.full_name }}<br>
+        {{ order.street_address1 }}<br>
+        {% if order.street_address2 %}{{ order.street_address2 }}<br>{% endif %}
+        {{ order.town_or_city }}<br>
+        {% if order.county %}{{ order.county }}<br>{% endif %}
+        {% if order.postcode %}{{ order.postcode }}<br>{% endif %}
+        {{ order.country.name }}
+      </address>
+      <dl class="receipt__meta receipt__meta--contact">
+        <div>
+          <dt>Email</dt>
+          <dd>{{ order.email }}</dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd>{{ order.phone_number }}</dd>
+        </div>
+      </dl>
+    </section>
+  </article>
+
+  <p class="receipt-actions">
+    <a href="{% url 'user_profile' %}" class="btn btn--ink">Back to my profile</a>
+  </p>
 </div>
 {% endblock %}

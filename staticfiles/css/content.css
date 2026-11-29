@@ -1,0 +1,448 @@
+/*
+  Content pages: about, contact, newsletter, unsubscribe, privacy and the
+  four error pages. Loaded through extra_css by each of those templates,
+  and linked directly by error_pages/server_error.html, which stands alone.
+
+    .read             Two-column long read: .read__body plus .read__aside.
+    .reasons          Ruled list of short claims, bold lead in display face.
+    .read__sign       Closing line of the about page.
+    .contents         Short list of links to a page's own headings.
+    .table--stack     Data table that turns each row into a card below
+                      40rem. Every <td> needs a data-label.
+    .clip-wrap        Red halftone ground behind a tear-off coupon.
+    .clip             The coupon itself, laid on .panel .panel--coupon.
+    .after-clip       Quieter section under the coupon.
+    .reel             Error page poster with sprocket strips.
+*/
+
+/* ---------- Long read: about and privacy ---------- */
+
+.read {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  gap: 2.5rem 4rem;
+  align-items: start;
+}
+
+.read--contents-first {
+  grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
+}
+
+.read__aside {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.read__body > :first-child {
+  margin-top: 0;
+}
+
+.read__aside .panel .read__motto {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 4vw, 3.6rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.read__aside .panel p {
+  margin: 0.9rem 0 1.25rem;
+}
+
+.read__aside .panel h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.read__aside .panel h2 + p {
+  margin-top: 0.4rem;
+}
+
+/* No margin here: .prose > * + * spaces it from the paragraph above */
+.reasons {
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule) solid var(--ink);
+}
+
+.prose .reasons li + li {
+  margin-top: 0;
+}
+
+.reasons li {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+  gap: 0.35rem 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 2px dotted var(--ink);
+}
+
+.reasons strong {
+  font-family: var(--display);
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.read__sign {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: var(--rule) solid var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Contents list for the privacy policy ---------- */
+
+.contents {
+  gap: 0;
+  padding: 1rem 0 0;
+  border-top: var(--rule) solid var(--ink);
+}
+
+.contents__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+}
+
+.contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents li {
+  border-bottom: 2px dotted var(--ink);
+}
+
+.contents a {
+  display: block;
+  padding: 0.45rem 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.contents a:hover {
+  color: var(--blood);
+  text-decoration: underline;
+}
+
+/* Headings clear the top of the viewport when a contents link jumps */
+.prose h2[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.prose .table-wrap {
+  margin-top: 1.25rem;
+}
+
+.prose .table caption {
+  padding: 0.6rem 0.9rem;
+}
+
+.table--stack td:first-child {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ---------- Contact ---------- */
+
+.contact-note {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 2px dashed var(--ink);
+  font-size: 0.95rem;
+}
+
+.contact-note a {
+  font-weight: 800;
+}
+
+/* ---------- Newsletter coupon ---------- */
+
+.clip-wrap {
+  position: relative;
+  padding: 3.5rem var(--gutter) 4rem;
+  background: var(--blood);
+}
+
+.clip-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dots-ink);
+  background-size: 8px 8px;
+  -webkit-mask-image: linear-gradient(115deg, #000 0%, transparent 45%, transparent 60%, #000 100%);
+  mask-image: linear-gradient(115deg, #000 0%, transparent 45%, transparent 60%, #000 100%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.clip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 2rem 3.5rem;
+  max-width: 1160px;
+  margin: 0 auto;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 22px 44px var(--ink-a55);
+}
+
+.clip--narrow {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 44rem;
+}
+
+.clip__scissors {
+  position: absolute;
+  top: -2px;
+  left: 3rem;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  background: var(--stock);
+  stroke-width: 2;
+  transform: rotate(-90deg);
+}
+
+.clip__title {
+  margin: 0 0 1rem;
+  font-size: clamp(3.2rem, 6vw, 5.5rem);
+  line-height: 0.85;
+}
+
+.clip__intro p {
+  max-width: 36ch;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.clip__intro p + p {
+  margin-top: 0.75rem;
+}
+
+.clip__form {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.clip__form .field,
+.clip__form .fieldset {
+  margin: 0;
+}
+
+.clip__form .form-actions {
+  margin-top: 0;
+}
+
+.clip__small {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.clip__email {
+  overflow-wrap: anywhere;
+}
+
+.after-clip {
+  padding-top: 3rem;
+}
+
+.after-clip .section {
+  margin-top: 0;
+}
+
+.after-clip .section + .section {
+  margin-top: 2.5rem;
+}
+
+.after-clip .section p {
+  margin: 0 0 1rem;
+}
+
+/* ---------- Error pages ---------- */
+
+.reel-page {
+  display: grid;
+  place-items: center;
+  padding: 3rem var(--gutter) 4rem;
+}
+
+.reel {
+  position: relative;
+  width: min(100%, 52rem);
+  padding: 3.5rem 2.5rem;
+  background: var(--stock);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 0 22px 44px var(--ink-a35);
+}
+
+/* Sprocket strips top and bottom: punched stock holes in an ink band */
+.reel::before,
+.reel::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1.5rem;
+  background-color: var(--ink);
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--stock) 0 0.3rem,
+    transparent 0.33rem
+  );
+  background-size: 1.6rem 100%;
+}
+
+.reel::before {
+  top: 0;
+}
+
+.reel::after {
+  bottom: 0;
+}
+
+.reel__frame {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.reel__code {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(7rem, 22vw, 14rem);
+  line-height: 0.8;
+  letter-spacing: 0.01em;
+  text-shadow: 0.035em 0.025em 0 var(--blood);
+  font-variant-numeric: tabular-nums;
+}
+
+.reel__title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  text-shadow: none;
+}
+
+.reel__text {
+  max-width: 44ch;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.reel .form-actions {
+  margin-top: 0.75rem;
+}
+
+/* The 500 page has no header, so it carries its own small brand line */
+.reel-brand {
+  display: inline-block;
+  margin: 0 0 1.5rem;
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 1000px) {
+  .read,
+  .read--contents-first {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .read__aside {
+    position: static;
+  }
+}
+
+@media (max-width: 900px) {
+  .clip {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.5rem 1.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .reasons li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The cookie table stacks: each row a block, each cell labelled */
+  .table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table--stack,
+  .table--stack tbody,
+  .table--stack tr,
+  .table--stack td {
+    display: block;
+  }
+
+  .table--stack tr {
+    padding: 0.4rem 0;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+
+  .table--stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table--stack td {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border-bottom: 0;
+  }
+
+  .table--stack td:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table--stack td::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 900;
+    font-variation-settings: "wdth" 66;
+    letter-spacing: 0.1em;
+    line-height: 1.9;
+    text-transform: uppercase;
+  }
+
+  .clip {
+    padding: 2.25rem 1.25rem;
+    transform: none;
+  }
+
+  .clip__scissors {
+    left: 1.5rem;
+  }
+
+  .reel {
+    padding: 3rem 1.25rem;
+  }
+
+  .reel .form-actions .btn {
+    width: 100%;
+  }
+}
+
+.prose .reasons {
+  padding-left: 0;
+}

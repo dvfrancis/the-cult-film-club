@@ -1,144 +1,161 @@
 {% extends "base.html" %}
 {% load static %}
+
 {% block extra_meta %}
 <meta name="description"
-    content="Welcome to The Cult Film Club, your destination for rare, underground, and essential cult films on DVD, Blu-ray, and 4K. Discover curated collections, exclusive editions, and a community of true film fans.">
-<meta name="keywords"
-    content="cult films, rare films, underground cinema, DVD, Blu-ray, 4K, film club, film community, exclusive editions, cult classics">
+    content="A curated shop for cult films on physical media. Special editions, uncut releases, collector packaging and bonus features on DVD, Blu-ray and 4K.">
 {% endblock %}
-{% block extra_title %}Home{% endblock %}
+
+{% block extra_title %}Cult films on DVD, Blu-ray and 4K{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block body_class %}page-home{% endblock %}
+
 {% block content %}
-<section>
-    <div class="container header-container text-center mt-4 mb-5">
-        <h2 class="text-uppercase">Rewind the Past. Collect the Future.</h2>
-        <p class="">Your destination for rare, underground, and essential cult films on DVD,
-            Blu-ray, and 4K</p>
-    </div>
+<section class="bill" aria-labelledby="bill-title">
+  <div class="bill__head">
+    <h1 class="bill__title" id="bill-title">Cult films on disc, two to a bill</h1>
+    <p class="bill__lede">
+      Special editions, uncut releases and the packaging collectors
+      want, on DVD, Blu-ray and 4K.
+    </p>
+    <a class="cta" href="{% url 'releases' %}">
+      Browse the catalogue
+      {% include "includes/icon.html" with name="arrow" %}
+    </a>
+  </div>
+
+  {% if now_showing %}
+  <div class="bill__features{% if not second_feature %} bill__features--single{% endif %}">
+
+    <article class="feature feature--now" aria-labelledby="feature-now">
+      {% if keep_banner %}
+      <a class="banner" href="{% url 'release_details' keep_banner.release.id %}" tabindex="-1" aria-hidden="true">
+        <img class="banner__img" src="{{ keep_banner.url }}" alt="" width="2808" height="1248" fetchpriority="high">
+        <span class="snipe">Now showing</span>
+      </a>
+      {% else %}
+      <p class="feature__snipe-only"><span class="snipe">Now showing</span></p>
+      {% endif %}
+      {% include "includes/feature_body.html" with release=now_showing heading_id="feature-now" %}
+    </article>
+
+    {% if second_feature %}
+    <p class="plus" aria-hidden="true"><span>plus</span></p>
+
+    <article class="feature feature--also" aria-labelledby="feature-also">
+      {% include "includes/feature_body.html" with release=second_feature heading_id="feature-also" %}
+
+      {% if support_banners %}
+      <h3 class="vh">Also on the bill</h3>
+      {% include "includes/support_banners.html" %}
+      {% endif %}
+    </article>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if not second_feature and support_banners %}
+  {# No second feature to carry them: the banners print as the bill #}
+  <div class="bill__banners">
+    <h2 class="vh">On the bill</h2>
+    {% include "includes/support_banners.html" with on_stock=True %}
+  </div>
+  {% endif %}
 </section>
-<section class="py-4">
-    <div class="container">
-        <h2 class="text-center logo-font mb-4">Latest Releases</h2>
-        <div id="featuredReleasesCarousel" class="carousel slide" data-bs-ride="carousel">
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <a href="{% url 'release_details' release_id=156 %}">
-                        <img src="{{ MEDIA_URL }}site/TouristTrap_Banner_i6aurl"
-                            class="d-block w-100 rounded shadow-sm" alt="Release 1">
-                    </a>
-                </div>
-                <div class="carousel-item">
-                    <a href="{% url 'release_details' release_id=115 %}">
-                        <img src="{{ MEDIA_URL }}site/The_Keep_Banner_resized_llxpbs"
-                            class="d-block w-100 rounded shadow-sm" alt="Release 3">
-                    </a>
-                </div>
-                <div class="carousel-item">
-                    <a href="{% url 'release_details' release_id=157 %}">
-                        <img src="{{ MEDIA_URL }}site/Quatermass_Banner_resized_da4wqp"
-                            class="d-block w-100 rounded shadow-sm" alt="Release 2">
-                    </a>
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#featuredReleasesCarousel"
-                data-bs-slide="prev" aria-label="Previous slide">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#featuredReleasesCarousel"
-                data-bs-slide="next" aria-label="Next slide">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            </button>
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#featuredReleasesCarousel" data-bs-slide-to="0" class="active"
-                    aria-current="true" aria-label="Slide 1"></button>
-                <button type="button" data-bs-target="#featuredReleasesCarousel" data-bs-slide-to="1"
-                    aria-label="Slide 2"></button>
-                <button type="button" data-bs-target="#featuredReleasesCarousel" data-bs-slide-to="2"
-                    aria-label="Slide 3"></button>
-            </div>
+
+<section class="onbill" aria-labelledby="onbill-title">
+  <h2 class="onbill__title" id="onbill-title">
+    <span>On</span> <span>this</span> <span>bill</span>
+  </h2>
+  <ul class="onbill__list">
+    <li class="credit credit--xl">
+      <h3 class="credit__head">A curated cult catalogue</h3>
+      <p>Giallo, folk horror, video nasties, Troma and Jodorowsky. Every
+        release is picked for collectors, not filled in from a
+        distributor list.</p>
+    </li>
+    <li class="credit">
+      <h3 class="credit__head">Editions, packaging and extras</h3>
+      <p>Each listing names the edition, the box, the restoration and the
+        censorship history, so you know which cut you are buying.</p>
+    </li>
+    <li class="credit credit--red">
+      <h3 class="credit__head">The Collector's Vault</h3>
+      <p>Your wishlist. Save a release now and come back for it when the
+        budget allows.</p>
+    </li>
+    <li class="credit">
+      <h3 class="credit__head">Free UK delivery over £{{ free_delivery_threshold }}</h3>
+      <p>Below that, delivery costs {{ delivery_rate|floatformat:"-2" }}% of your order.</p>
+    </li>
+    <li class="credit">
+      <h3 class="credit__head">Secure checkout by Stripe</h3>
+      <p>Card details go straight to Stripe. We never see or store them.</p>
+    </li>
+    <li class="credit credit--outline">
+      <h3 class="credit__head">A newsletter by genre</h3>
+      <p>Tell us what you watch and we only write about that.
+        <a href="#coupon">Clip the coupon</a>.</p>
+    </li>
+  </ul>
+</section>
+
+{% if also_playing %}
+<section class="handbill" aria-labelledby="handbill-title">
+  <div class="handbill__head">
+    <h2 class="handbill__title" id="handbill-title">Also playing</h2>
+    <a class="cta cta--light" href="{% url 'releases' %}">
+      See every film
+      {% include "includes/icon.html" with name="arrow" %}
+    </a>
+  </div>
+
+  <ul class="hb-grid hb-grid--five">
+    {% for release in also_playing %}
+    {% include "includes/release_card.html" %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="coupon-wrap" id="coupon" aria-labelledby="coupon-title">
+  <div class="coupon">
+    {% include "includes/icon.html" with name="scissors" extra="coupon__scissors" %}
+
+    <div class="coupon__intro">
+      <h2 class="coupon__title" id="coupon-title">Clip the coupon</h2>
+      <p>New arrivals and restocks by email, only for the genres you pick.
+        Every email carries a link to unsubscribe.</p>
+    </div>
+
+    {# Posts to the newsletter view: NewsletterSignupForm reads email and genres #}
+    <form class="coupon__form" action="{% url 'newsletter_signup' %}" method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label class="field__label" for="nl-email">Email address</label>
+        <input class="field__input" id="nl-email" name="email" type="email"
+               autocomplete="email" required placeholder="you@example.com">
+      </div>
+
+      {% if newsletter_genres %}
+      <fieldset class="fieldset">
+        <legend class="field__label">Send me news about</legend>
+        <div class="chips">
+          {% for genre in newsletter_genres %}
+          <label class="chip"><input type="checkbox" name="genres" value="{{ genre }}"{% if genre == default_genre %} checked{% endif %}><span>{{ genre }}</span></label>
+          {% endfor %}
         </div>
-    </div>
-</section>
-<section>
-    <div class="container mt-4 mb-4">
-        <h2 class="text-center mb-4">Why Shop With Us?</h2>
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-6 col-lg-4 mb-4">
-                <div class="p-3 h-100 text-center border-0 bg-transparent">
-                    <h3 class="card-heading">Curated Cult Classics</h3>
-                    <p>Handpicked selection of rare, underground, and essential cult films on DVD, Blu-ray, and
-                        4K.
-                    </p>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4 mb-4">
-                <div class="p-3 h-100 text-center border-0 bg-transparent">
-                    <h3 class="card-heading">Exclusive Editions</h3>
-                    <p>Special packaging, remastered versions, and bonus content you won’t find anywhere else.
-                    </p>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4 mb-4">
-                <div class="p-3 h-100 text-center border-0 bg-transparent">
-                    <h3 class="card-heading">Cult Films Wishlist</h3>
-                    <p>Keep track of the films you want to own with your own curated wishlist.</p>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="p-3 h-100 text-center border-0 bg-transparent">
-                    <h3 class="card-heading">Free Delivery and Low-Cost Shipping</h3>
-                    <p>Enjoy <span>free UK delivery</span> on all orders over £100, with 5% shipping on all other
-                        orders. We also accept all major credit cards.</p>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="p-3 h-100 text-center border-0 bg-transparent">
-                    <h3 class="card-heading">Secure Shopping</h3>
-                    <p>Shop with confidence using our secure checkout and fast, reliable delivery.</p>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="p-3 h-100 text-center border-0 bg-transparent">
-                    <h3 class="card-heading">Newsletter & Community</h3>
-                    <p>Sign up for our newsletter for the latest releases, news, and exclusive offers. Join a
-                        community
-                        of true film fans!</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<h2 class="text-center logo-font mt-4 mb-4">Other Releases</h2>
-<section class="py-4 mb-4">
-    <div class="container">
-        <div class="row justify-content-center g-4">
-            {% for release in releases %}
-            <div class="col-12 col-md-4">
-                <div class="card h-100 shadow-sm">
-                    {% if release.featured_image %}
-                    <a href="{% url 'release_details' release.id %}"><img src="{{ release.featured_image.image.url }}"
-                            class="card-img-top img-fluid w-75 mx-auto d-block mt-5" alt="{{ release.title }}"></a>
-                    {% else %}
-                    <img src="{{ MEDIA_URL }}site/holding_image"
-                        class="card-img-top img-fluid w-75 mx-auto d-block" alt="{{ release.title }}">
-                    {% endif %}
-                    <div class="card-body d-flex flex-column justify-content-between text-center">
-                        <h5 class="logo-font card-title mt-4">{{ release.title }}</h5>
-                        <p class="card-text mb-5">£{{ release.price }}</p>
-                        <a href="{% url 'release_details' release.id %}" class="btn black-btn mt-auto mb-4"
-                            aria-label="View details for {{ release.title }}">Details</a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-<section class="surface-bg mb-5">
-    <div class="container text-center">
-        <h2 class="mb-3">Join The Cult Film Club</h2>
-        <p class="mb-5">Take ownership of the films you love. Discover, collect, and preserve cult cinema with
-            us.
-        </p>
-    </div>
+      </fieldset>
+      {% endif %}
+
+      <button class="btn btn--red" type="submit">Sign me up</button>
+      <p class="coupon__small">We use your email for this newsletter only.
+        See the <a href="{% url 'privacy' %}">privacy policy</a>.</p>
+    </form>
+  </div>
 </section>
 {% endblock %}

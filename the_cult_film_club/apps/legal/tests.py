@@ -111,9 +111,10 @@ class ScrollableTableTests(TestCase):
 
     def test_the_cookie_table_wrapper_is_a_focusable_named_region(self):
         response = self.client.get(reverse("privacy"))
-        self.assertContains(
-            response,
-            '<div class="table-wrap" tabindex="0" role="region" '
-            'aria-label="Cookies used on this site">',
-            html=False,
-        )
+        body = response.content.decode()
+        start = body.index('class="table-wrap"')
+        tag = body[body.rindex("<", 0, start):body.index(">", start)]
+        # Each attribute on its own, so attribute order does not matter
+        self.assertIn('tabindex="0"', tag)
+        self.assertIn('role="region"', tag)
+        self.assertIn('aria-label="Cookies used on this site"', tag)

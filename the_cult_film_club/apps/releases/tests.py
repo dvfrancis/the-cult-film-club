@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from the_cult_film_club.apps.home.tests import head_tag
 from the_cult_film_club.apps.releases.models import Images, Rating, Releases
 
 
@@ -157,6 +158,86 @@ class FeaturedImageTests(TestCase):
         image = self.add_image("hero")
         self.assertTrue(
             image.image.url.startswith("https://media.cultfilmclub")
+        )
+
+
+class ReleaseHeadTagTests(TestCase):
+    """
+    The canonical, Open Graph, title and description tags on a release
+    page. Added with issue #148.
+    """
+
+    # The longest title and director pair in the catalogue at the time
+    LONG_TITLE = "The Strange Color of Your Body's Tears"
+    LONG_DIRECTOR = "Hélène Cattet, Bruno Forzani"
+
+    def setUp(self):
+        self.release = make_release(title=self.LONG_TITLE)
+        self.release.director = self.LONG_DIRECTOR
+        self.release.edition = "Collector’s"
+        self.release.save()
+        self.url = reverse("release_details", args=[self.release.id])
+
+    def get(self):
+        return self.client.get(self.url)
+
+    def test_the_canonical_names_the_release_page(self):
+        response = self.client.get(self.url, {"ref": "share"})
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"),
+            "http://testserver" + self.url,
+        )
+
+    def test_the_share_image_is_the_featured_image(self):
+        Images.objects.create(
+            title=self.release, image="releases/plain"
+        )
+        featured = Images.objects.create(
+            title=self.release, image="releases/hero", is_featured=True
+        )
+        image = head_tag(self.get(), "property", "og:image")
+        self.assertEqual(image, featured.image.url)
+        self.assertTrue(image.startswith("https://"), image)
+
+    def test_a_release_without_images_shares_the_default_image(self):
+        image = head_tag(self.get(), "property", "og:image")
+        self.assertTrue(image.startswith("https://"), image)
+        self.assertTrue(
+            image.endswith("site/The_Keep_Banner_resized_llxpbs"), image
+        )
+
+    def test_the_type_is_product(self):
+        self.assertEqual(
+            head_tag(self.get(), "property", "og:type"), "product"
+        )
+
+    def test_the_description_fits_for_the_longest_real_release(self):
+        response = self.get()
+        description = head_tag(response, "name", "description")
+        self.assertLessEqual(len(description), 160, description)
+        self.assertTrue(description.startswith(self.LONG_TITLE))
+        self.assertIn(self.LONG_DIRECTOR, description)
+        self.assertEqual(
+            head_tag(response, "property", "og:description"), description
+        )
+
+    def test_the_description_fits_at_the_field_limits(self):
+        """Title and director both at max_length still fit, whole words."""
+        self.release.title = ("Night " * 17)[:100]
+        self.release.director = ("Bloggs " * 15)[:100]
+        self.release.save()
+        description = head_tag(self.get(), "name", "description")
+        self.assertLessEqual(len(description), 160, description)
+        self.assertTrue(description.endswith("…"), description)
+        last_word = description[:-1].split()[-1]
+        self.assertIn(last_word, ("Night", "Bloggs", "by"))
+
+    def test_the_title_puts_the_film_first(self):
+        page = self.get().content.decode()
+        self.assertIn(
+            "<title>The Strange Color of Your Body&#x27;s Tears | "
+            "The Cult Film Club</title>",
+            page,
         )
 
 

@@ -7,14 +7,15 @@ and keeps its own src, width, height, alt, loading and fetchpriority:
     {% load release_images %}
     <img src="{{ image.image.url }}" {% cover_srcset image "card" %} ...>
 
-The tag prints nothing unless the image has its WebP copies, so a row that
-has not been backfilled yet serves the original exactly as before.
+The tag prints nothing unless the image has its WebP copies and a recorded
+source width, so a row that has not been backfilled yet serves the original
+exactly as before.
 """
 
 from django import template
 from django.utils.html import format_html
 
-from ..variants import ORIGINAL_WIDTH, VARIANT_WIDTHS, variant_name
+from ..variants import variant_name, variant_widths
 
 register = template.Library()
 
@@ -25,8 +26,8 @@ register = template.Library()
 # both sides of each breakpoint, then fitting a straight line between the
 # breakpoints. The breakpoints are the max-width media queries in
 # static/css (600, 700 and 900 px). Each line is within 12 px of every
-# measurement, which is small next to the steps between the copies (240,
-# 480 and 500 px). Measured at 390 / 768 / 1440:
+# measurement, which is small next to the steps between the copies (240
+# and 480 px, or the original's width). Measured at 390 / 768 / 1440:
 #
 #   card      home "also playing" grid, five across     147 / 320 / 231
 #   catalogue /releases/ grid, four across              144 / 317 / 297
@@ -65,17 +66,29 @@ def srcset_for(image):
     """
     The srcset value for an Images row, or "" when it has no copies.
 
-    The copies first, then the original at its real width, so a screen
-    that needs more than 480 px still gets the full image.
+    The copies come from the original's recorded width (issue #150), so
+    each width descriptor is true. The original follows only when it is
+    wider than the largest copy, so a screen that needs more than 480 px
+    still gets the full image. A narrower original has a WebP copy at its
+    own width, which replaces it in the srcset; src still names it.
+
+    A row with has_variants True and no source_width was marked before
+    the width was recorded. It is not ready, so it prints nothing until
+    make_image_variants records the width.
     """
     if not image or not getattr(image, "has_variants", False):
         return ""
+    source_width = getattr(image, "source_width", None)
+    if not source_width:
+        return ""
     field = image.image
+    widths = variant_widths(source_width)
     candidates = [
         f"{field.storage.url(variant_name(field.name, width))} {width}w"
-        for width in VARIANT_WIDTHS
+        for width in widths
     ]
-    candidates.append(f"{field.url} {ORIGINAL_WIDTH}w")
+    if source_width > max(widths):
+        candidates.append(f"{field.url} {source_width}w")
     return ", ".join(candidates)
 
 

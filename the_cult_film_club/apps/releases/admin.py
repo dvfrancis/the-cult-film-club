@@ -31,8 +31,9 @@ class ImageInline(admin.TabularInline):
     model = Images
     extra = 0
     # Set only by the code that writes the WebP copies (issue #150). A tick
-    # by hand on a row with no copies would serve broken images.
-    readonly_fields = ("has_variants",)
+    # by hand on a row with no copies would serve broken images, and a
+    # wrong width would make the srcset name copies that do not exist.
+    readonly_fields = ("has_variants", "source_width")
 
 
 class RatingInline(admin.TabularInline):

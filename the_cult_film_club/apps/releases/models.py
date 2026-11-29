@@ -126,6 +126,11 @@ class Images(models.Model):
     # deploy or after a rollback, inserts rows without it, and would
     # otherwise break every upload with a NOT NULL error.
     has_variants = models.BooleanField(default=False, db_default=False)
+    # The pixel width of the original, read when the copies are made
+    # (issue #150). It decides which copies exist and the width each one
+    # claims in the srcset. Null until then, and the srcset stays off
+    # while it is null, even with has_variants True.
+    source_width = models.PositiveIntegerField(null=True, blank=True)
 
     # The image name as loaded from the database, so save() can tell when
     # the image was replaced. None on a new row, _UNKNOWN when the column
@@ -162,9 +167,11 @@ class Images(models.Model):
         loaded = self._stored_image_name not in (None, self._UNKNOWN)
         replaced = loaded and self.image.name != self._stored_image_name
         if uploading or replaced:
-            # The copies belong to the old image. Clear the flag before
-            # the row is written so a page never pairs them with the new.
+            # The copies and the width belong to the old image. Clear
+            # them before the row is written so a page never pairs them
+            # with the new one.
             self.has_variants = False
+            self.source_width = None
 
         super().save(*args, **kwargs)
         self._stored_image_name = self.image.name

@@ -63,7 +63,13 @@
   <link rel="preload" as="image" href="{{ hero_image }}" fetchpriority="high">
   {% endif %}
 
-  <link rel="icon" href="{% static 'favicon.ico' %}">
+  {# Brand icon set from issue #153. Browsers that read SVG icons take #}
+  {# icon.svg; the rest fall back to the .ico. The .ico says 32x32, not #}
+  {# "any", because Chrome takes an "any" icon over the SVG. #}
+  <link rel="icon" href="{% static 'icons/favicon.ico' %}" sizes="32x32">
+  <link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'icons/site.webmanifest' %}">
 
   {% block head %}
   {% endblock %}

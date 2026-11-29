@@ -289,6 +289,9 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 # Middleware stack for request/response processing
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Issue #149. Next to SecurityMiddleware, which sets the other security
+    # headers, and outside WhiteNoise so static files get the header too.
+    "the_cult_film_club.middleware.PermissionsPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # Serve static files
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -298,6 +301,39 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",  # For allauth
 ]
+
+# The Permissions-Policy header (issue #149), sent on every response by
+# the_cult_film_club.middleware.PermissionsPolicyMiddleware. An empty list
+# turns a feature off for this page and every frame inside it.
+#
+# Only features the site never uses are turned off, and only names that
+# Chromium still recognises: an unknown name costs a console warning on every
+# page. interest-cohort (FLoC) and browsing-topics (the Topics API) are left
+# out for that reason. Both were withdrawn, and Chromium no longer lists them.
+#
+# payment stays on for this site and for Stripe. The checkout uses Stripe
+# Elements, whose frames load from js.stripe.com and, per Stripe's CSP
+# guidance, may also start on *.js.stripe.com. A wallet button such as Apple
+# Pay or Google Pay inside those frames needs the Payment Request API, which
+# this feature gates. Stripe's docs give no Permissions-Policy value of their
+# own, so the origins mirror their frame-src list.
+#
+# Content-Security-Policy is deliberately not set yet. See the middleware.
+PERMISSIONS_POLICY = {
+    "accelerometer": [],
+    "bluetooth": [],
+    "camera": [],
+    "display-capture": [],
+    "geolocation": [],
+    "gyroscope": [],
+    "hid": [],
+    "magnetometer": [],
+    "microphone": [],
+    "midi": [],
+    "payment": ["self", "https://js.stripe.com", "https://*.js.stripe.com"],
+    "serial": [],
+    "usb": [],
+}
 
 # CLOUDINARY_STORAGE used to sit here. Images moved to S3 and CloudFront in
 # issue #116, craftr followed on 15 August 2026, and the shared account,

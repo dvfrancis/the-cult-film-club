@@ -104,12 +104,66 @@ Resources:
           # image is the same file for every visitor. The id is a fixed AWS-wide
           # constant, not an account-specific value.
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          # site/ holds the holding image and the homepage banners, which an
+          # admin can overwrite by hand with aws s3 cp. One day keeps a
+          # replaced banner from lingering in browsers for long.
+          ResponseHeadersPolicyId: !Ref ShortBrowserCache
+
+        # Issue #150. S3 sends no Cache-Control, so before this every browser
+        # re-checked every image on every visit. Release artwork and profile
+        # photographs never change in place: AWS_S3_FILE_OVERWRITE is False,
+        # so each upload lands on a new key. A year with immutable is safe.
+        # The paths start with the AWS_LOCATION folder from settings.py.
+        CacheBehaviors:
+          - PathPattern: the-cult-film-club/releases/*
+            TargetOriginId: MediaBucket
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref LongBrowserCache
+          - PathPattern: the-cult-film-club/profiles/*
+            TargetOriginId: MediaBucket
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref LongBrowserCache
 
       Tags:
         - Key: Application
           Value: cultfilmclub
         - Key: ManagedBy
           Value: cloudformation
+
+  # Browser caching for images (issue #150). Response headers policies cost
+  # nothing. Override is true because S3 may one day send its own header,
+  # and this distribution should decide how long a browser keeps an image.
+  LongBrowserCache:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-long-browser-cache"
+        Comment: One year, for keys the application never overwrites
+        CustomHeadersConfig:
+          Items:
+            - Header: Cache-Control
+              Value: public, max-age=31536000, immutable
+              Override: true
+
+  ShortBrowserCache:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-short-browser-cache"
+        Comment: One day, for site images an admin can overwrite by hand
+        CustomHeadersConfig:
+          Items:
+            - Header: Cache-Control
+              Value: public, max-age=86400
+              Override: true
 
   # The bucket policy used to live here. It is now in
   # dominic-francis/infra/portfolio-bucket.yaml, with issue #140, because one

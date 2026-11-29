@@ -47,7 +47,7 @@
     <h2 class="section__title" id="current-title">Current releases</h2>
     <p class="staff__count">{{ releases|length }} release{{ releases|length|pluralize }}, in the order they were added.</p>
 
-    <div class="table-wrap staff__table-wrap">
+    <div class="table-wrap staff__table-wrap" tabindex="0" role="region" aria-labelledby="current-title">
       <table class="table staff__table">
         <caption class="vh">Every release, with its price, stock and management actions</caption>
         <thead>

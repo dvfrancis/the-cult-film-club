@@ -197,6 +197,16 @@ class ScrollableTableTests(TestCase):
         self.assertIn('aria-label="Cookies used on this site"', tag)
 
 
+# latin and latin-ext for each family. Director names such as Andrzej
+# Żuławski and Shunya Itō need latin-ext.
+FONT_FILES = (
+    "league-gothic-latin.woff2",
+    "league-gothic-latin-ext.woff2",
+    "archivo-latin-var.woff2",
+    "archivo-latin-ext-var.woff2",
+)
+
+
 class SelfHostedFontTests(TestCase):
     """The fonts are served from this site, not Google Fonts (issue #154)."""
 
@@ -233,10 +243,11 @@ class SelfHostedFontTests(TestCase):
             "font-display: swap",
         ):
             self.assertIn(text, rules)
-        for name in ("league-gothic-latin.woff2", "archivo-latin-var.woff2"):
+        for name in FONT_FILES:
+            self.assertIn(name, rules)
             self.assertIsNotNone(finders.find("fonts/" + name))
 
     def test_the_font_files_are_woff2(self):
-        for name in ("league-gothic-latin.woff2", "archivo-latin-var.woff2"):
+        for name in FONT_FILES:
             with open(finders.find("fonts/" + name), "rb") as font:
                 self.assertEqual(font.read(4), b"wOF2")

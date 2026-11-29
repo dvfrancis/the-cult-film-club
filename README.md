@@ -8,7 +8,6 @@ The Cult Film Club is a business-to-consumer (B2C) full stack e-commerce platfor
 ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)
-![Bootstrap](https://img.shields.io/badge/bootstrap-%23563D7C.svg?style=for-the-badge&logo=bootstrap&logoColor=white)
 ![Amazon S3](https://img.shields.io/badge/Amazon%20S3-569A31?style=for-the-badge&logo=amazons3&logoColor=white)
 ![Amazon CloudFront](https://img.shields.io/badge/Amazon%20CloudFront-9D5025?style=for-the-badge&logo=amazoncloudfront&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-626CD9?style=for-the-badge&logo=Stripe&logoColor=white)
@@ -57,7 +56,7 @@ Welcome to **The Cult Film Club**, where films find their forever home.
 
 ### Site Preview
 
-![A preview of the Cult Film Club website at various screen sizes](assets/images/site-preview.webp)
+The site was redesigned in issue #106. The [Redesign](#redesign) section shows the home page before and after the redesign.
 
 ---
 
@@ -74,12 +73,44 @@ The GitHub repository is [here].
 
 ---
 
+### Redesign
+
+Issue #106 replaced the visual design of all pages on the site. The functions, the URLs and the data did not change.
+
+| Before | After |
+|--------|-------|
+| ![Home page before the redesign, desktop](docs/redesign/home-before-desktop.png) | ![Home page after the redesign, desktop](docs/redesign/home-after-desktop.png) |
+| ![Home page before the redesign, mobile](docs/redesign/home-before-mobile.png) | ![Home page after the redesign, mobile](docs/redesign/home-after-mobile.png) |
+
+The new design looks like a printed double-bill film poster:
+
+- Two inks on cream paper. The inks are black and blood red.
+- Display text in League Gothic. Body text in Archivo.
+- Halftone screens and titles that are printed slightly out of register.
+- Ticket stubs for prices, and rules and dotted lines for release details.
+
+The redesign also added these items:
+
+- A privacy policy at `/privacy/`.
+- A cookie consent banner. Google Analytics loads only after the visitor accepts analytics cookies.
+- A sitemap at `/sitemap.xml` and a `robots.txt` file for Google Search Console.
+- A new 500 error page that does not use the database.
+
+The redesign removed Bootstrap CSS and Font Awesome. The site now uses its own CSS files in `static/css/` and inline SVG icons. The form layout still uses the crispy-forms Bootstrap 5 template pack, and `static/css/components.css` styles its classes.
+
+The screenshots in [Existing Features](#existing-features) show the original design. The text in that section is still correct for the functions of each page.
+
+[Original README](docs/readme-original.md)
+
+---
+
 ## Index
 
 1. [Overview](#overview)
     1. [Site Preview](#site-preview)
     2. [Site Link](#site-link)
     3. [GitHub Repository](#github-repository)
+    4. [Redesign](#redesign)
 2. [User Experience Design](#user-experience-design)
     1. [Project Structure](#project-structure)
     2. [Strategy](#strategy)
@@ -339,6 +370,8 @@ Male, aged 22, loves discussing his favourite films in cult film communities. Wa
 ---
 
 #### Existing Features
+
+- The screenshots in this section show the design before the redesign in issue #106. Refer to the [Redesign](#redesign) section for the current design.
 
 - All screenshots (unless stated otherwise) are from the website's desktop version. There may be some slight stylistic changes compared with the live site, due to alterations made while the site was being documented (which has taken several weeks to complete).
 
@@ -1192,33 +1225,30 @@ Click to view the [desktop wireframes](documentation/wireframes/wireframes-deskt
 
 ---
 
-For this final project, I chose a minimal design approach, using a limited colour palette, a single font, and a clean, crisp layout. This aesthetic reflects the cult ethos of the website, allowing the content and unique character of each film to stand out without distraction.
+The redesign in issue #106 gives the site the look of a printed double-bill film poster. The site prints in two inks on cream paper. Halftone screens, rules and ticket stubs replace cards and shadows.
 
-The restrained use of colour and simple visual elements create a focused, user-friendly experience that feels both modern and timeless. By prioritising clarity and simplicity, the site remains accessible and visually appealing, ensuring that users can easily browse, discover, and appreciate the curated collection of cult films that form 'The Cult Film Club'.
+Pages that sell, such as the home page and the release pages, use the full poster style. Pages for tasks, such as the basket, the checkout and the staff pages, use the same inks and type with less decoration. The design tokens are in `static/css/tokens.css`.
 
 #### Colours
 
-<details>
-<summary>Click to view the website colour scheme</summary>
+The site uses two inks on one paper colour. All colours are in `static/css/tokens.css`.
 
-![Website colour scheme](assets/images/website-colour-scheme.webp)
+| Name | Value | Use |
+|------|-------|-----|
+| Stock | `#ece0c4` | Page background (cream paper) |
+| Ink | `#17120f` | Text, rules and dark panels |
+| Blood | `#b8141b` | Calls to action, accents and red panels |
 
-</details>
+Other tones are tints of the ink. Red text is never put on black, because that pair has low contrast.
 
-- The website colour scheme was taken from the Sarah Renae Clarke Colour Catalogue: Volume 2, colour palette 251:
-    - White (#FFF)
-    - Black (#080808)
-    - Crimson (#CA0000)
-    - Orange (#FF7900)
-    - Amber (#FFB700) 
-    - Platinum (#E1E1E3)
-- Some button colours are taken from Bootstrap's default button classes.
+The colour scheme before the redesign is in the [Original README](docs/readme-original.md).
 
 #### Typography
 
-The following font (from [Google Fonts](https://fonts.google.com)) was used for the entire site:
-  
-- [Raleway](https://fonts.google.com/specimen/Raleway)
+The site uses two fonts from [Google Fonts](https://fonts.google.com):
+
+- [League Gothic](https://fonts.google.com/specimen/League+Gothic) for display text, such as titles and headings.
+- [Archivo](https://fonts.google.com/specimen/Archivo) for body text, labels and buttons. The site uses its width axis for condensed labels.
 
 #### Media
 
@@ -1420,9 +1450,9 @@ All other material on the site was created independently by myself to provide a 
 | [HTML](https://en.wikipedia.org/wiki/HTML) | The standard markup language used to structure content on the web. |
 | [CSS](https://en.wikipedia.org/wiki/CSS) | Stylesheet language responsible for the visual presentation and layout of web pages. |
 | [JavaScript](https://en.wikipedia.org/wiki/JavaScript) | Programming language that enables interactive and dynamic features on websites. |
-| [Bootstrap](https://en.wikipedia.org/wiki/Bootstrap_(front-end_framework)) | Popular front-end framework for building responsive and mobile-first web designs. |
+| [crispy-bootstrap5](https://github.com/django-crispy-forms/crispy-bootstrap5) | Template pack for django-crispy-forms. It gives the form markup. The site's own CSS styles it. |
 | [Google Fonts](https://fonts.google.com/) | Extensive library of free, open-source web fonts for enhanced typography. |
-| [FontAwesome](https://fontawesome.com/) | Icon toolkit that provides scalable vector icons for web projects. |
+| Inline SVG icons | The icons are SVG files in `templates/includes/icon.html`. They replace FontAwesome. |
 | [Font Joy](https://fontjoy.com/) | Tool that generates harmonious font pairings for improved typography. |
 | [Markdown](https://en.wikipedia.org/wiki/Markdown) | Lightweight markup language for creating formatted text using a plain-text editor. |
 | [Markdown Cheatsheet](https://github.com/im-luka/markdown-cheatsheet?tab=readme-ov-file#user-content-fnref-see-9a8706b544a1a3c855dd33d5106ad53f) | The only Markdown cheatsheet you need |

@@ -430,3 +430,10 @@ class ReleasePageSrcsetTests(InMemoryStorageTestCase):
         response = self.client.get(reverse("releases"))
         self.assertContains(response, "releases/cover-w240 240w")
         self.assertContains(response, "calc(24.2vw - 48px)")
+
+
+class AdminInlineTests(TestCase):
+    def test_has_variants_is_read_only_in_the_image_inline(self):
+        from .admin import ImageInline
+
+        self.assertIn("has_variants", ImageInline.readonly_fields)

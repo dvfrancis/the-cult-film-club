@@ -16,19 +16,35 @@
 {% block content %}
 <div class="page page--narrow staff">
   <header class="page__head">
-    <h1 class="page__title">Delete "{{ release.title }}"?</h1>
+    <h1 class="page__title">
+      {% if order_count %}"{{ release.title }}" cannot be deleted{% else %}Delete "{{ release.title }}"?{% endif %}
+    </h1>
   </header>
 
+  {% comment %}
+    OrderLineItem.release is PROTECT (issue #144), so a release in any
+    order cannot be deleted. The page offers the edit page instead.
+  {% endcomment %}
+  {% if order_count %}
+  <div class="notice notice--warning staff__confirm">
+    <span class="notice__level">Kept for order history</span>
+    <p>
+      This release is in {{ order_count }} order{{ order_count|pluralize }},
+      so it cannot be deleted. Set its copies available to 0 to stop sales.
+    </p>
+  </div>
+  {% else %}
   <div class="notice notice--warning staff__confirm">
     <span class="notice__level">This cannot be undone</span>
     <p>
       The release leaves the catalogue at once. Its
       {{ release.images.count }} image record{{ release.images.count|pluralize }},
-      {{ release.ratings.count }} rating{{ release.ratings.count|pluralize }},
-      wishlist entries and the order lines that sold it are deleted with it.
+      {{ release.ratings.count }} rating{{ release.ratings.count|pluralize }}
+      and wishlist entries are deleted with it.
     </p>
     <p>To stop sales for a while, edit it and set the copies to 0 instead.</p>
   </div>
+  {% endif %}
 
   <dl class="specs staff__specs">
     <div><dt>Title</dt><dd>{{ release.title }}</dd></div>
@@ -37,10 +53,17 @@
     <div><dt>Copies</dt><dd>{{ release.copies_available }}</dd></div>
   </dl>
 
+  {% if order_count %}
+  <div class="form-actions">
+    <a href="{% url 'edit_release' release.id %}" class="btn btn--red">Edit release</a>
+    <a href="{% url 'product_management' %}" class="btn btn--line">Back to releases</a>
+  </div>
+  {% else %}
   <form method="post" class="form-actions">
     {% csrf_token %}
     <button type="submit" class="btn btn--red">Delete this release</button>
     <a href="{% url 'product_management' %}" class="btn btn--line">Keep it</a>
   </form>
+  {% endif %}
 </div>
 {% endblock %}

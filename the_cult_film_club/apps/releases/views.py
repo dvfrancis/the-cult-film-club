@@ -377,9 +377,13 @@ def delete_release(request, release_id: int):
     Delete a release after confirmation.
     """
     release = get_object_or_404(Releases, pk=release_id)
-    order_count = (
-        Order.objects.filter(lineitems__release=release).distinct().count()
-    )
+
+    def count_orders():
+        return (
+            Order.objects.filter(lineitems__release=release)
+            .distinct().count()
+        )
+
     if request.method == 'POST':
         # OrderLineItem.release is PROTECT (issue #144), so a release that
         # any order holds cannot be deleted. Deleting it used to remove the
@@ -387,6 +391,9 @@ def delete_release(request, release_id: int):
         try:
             release.delete()
         except ProtectedError:
+            # Counted after the refusal, so an order placed since the
+            # confirm page loaded is included.
+            order_count = count_orders()
             messages.error(
                 request,
                 f'"{release.title}" is in {order_count} '
@@ -399,7 +406,7 @@ def delete_release(request, release_id: int):
     return render(
         request,
         'releases/delete_release.html',
-        {'release': release, 'order_count': order_count}
+        {'release': release, 'order_count': count_orders()}
     )
 
 

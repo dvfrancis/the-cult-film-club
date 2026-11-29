@@ -223,6 +223,8 @@ class DeleteReleaseTests(TestCase):
         response = self.client.get(self.delete_url(self.sold))
 
         self.assertEqual(response.context["order_count"], 1)
+        self.assertContains(response, "so it cannot be deleted")
+        self.assertNotContains(response, "Are you sure you want to delete")
 
     def test_a_release_with_no_orders_is_deleted(self):
         response = self.client.post(self.delete_url(self.unsold))

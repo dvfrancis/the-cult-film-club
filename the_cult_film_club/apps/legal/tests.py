@@ -135,7 +135,9 @@ class BrandIconTests(TestCase):
             self.assertContains(
                 response, f'<link rel="{rel}" href="{static(name)}"'
             )
-        self.assertContains(response, 'sizes="any"')
+        # "any" would make Chrome prefer the .ico over the SVG.
+        self.assertContains(response, 'sizes="32x32"')
+        self.assertNotContains(response, 'sizes="any"')
         self.assertContains(response, 'type="image/svg+xml"')
         self.assertContains(
             response, '<meta name="theme-color" content="#17120f">'

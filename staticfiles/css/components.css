@@ -79,7 +79,8 @@
     .panel--coupon    Dashed tear-off edge, slight tilt.
     .notice           Inline message box. Add --error, --success or
                       --warning; the level word goes in .notice__level.
-    .table-wrap       Horizontal scroll container for a wide table.
+    .table-wrap       Horizontal scroll container for a wide table. Give it
+                      tabindex="0", role="region" and a name.
     .table            Data table: ink header rule, dotted row rules,
                       tabular numerals. .num on numeric cells.
     .prose            Long-form text (about, privacy, release notes):
@@ -1098,6 +1099,16 @@ a:hover > .banner .banner__img {
   overflow-x: auto;
   max-width: 100%;
   border: var(--rule) solid var(--ink);
+}
+
+/*
+  Each .table-wrap has tabindex="0" and role="region" with a name, so a
+  keyboard user can focus it and scroll it with the arrow keys (WCAG 2.1.1,
+  issue #147). The outline sits inside the border so it is not clipped.
+*/
+.table-wrap:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -6px;
 }
 
 .table {

@@ -1,40 +1,36 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block extra_meta %}
 <meta name="description"
     content="Confirm deletion of the discount code '{{ code.code }}'. This action cannot be undone.">
 <meta name="keywords" content="delete discount code, confirm deletion, discount management, The Cult Film Club">
 {% endblock %}
 
-{% block extra_head %}
-{% endblock %}
-
 {% block extra_title %}Delete "{{ code.code }}"{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="header-container form-container container center-wrapper text-center">
-    <div class="card shadow-lg border-0 rounded-3">
-        <div class="card-body p-5">
-            <h2 class="logo-font mb-4 text-danger" aria-live="assertive">
-                Delete Discount Code
-            </h2>
-            <hr>
-            <p class="mb-4">
-                Are you sure you want to delete the discount code
-                <strong>{{ code.code }}</strong>?
-            </p>
-            <form method="post" class="d-flex flex-column flex-md-row justify-content-center gap-3"
-                aria-label="Confirm delete discount code form">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-black btn-lg rounded-1 text-uppercase"
-                    aria-label="Confirm deletion of discount code {{ code.code }}">
-                    Delete
-                </button>
-                <a href="{% url 'discount_codes_management' %}" class="btn btn-lg btn-success rounded-1 text-uppercase"
-                    aria-label="Cancel and return to discount codes management">
-                    Cancel
-                </a>
-            </form>
-        </div>
-    </div>
+<div class="page page--narrow">
+  <header class="page__head">
+    <h1 class="page__title">Delete discount code</h1>
+  </header>
+
+  <div class="notice notice--warning">
+    <span class="notice__level">Warning</span>
+    <p>
+      This deletes the code <strong class="codes__code">{{ code.code }}</strong>
+      ({{ code.percent }}% off). You cannot undo it.
+    </p>
+  </div>
+
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--red">Delete {{ code.code }}</button>
+    <a href="{% url 'discount_codes_management' %}" class="btn btn--line">Keep it and go back</a>
+  </form>
 </div>
 {% endblock %}

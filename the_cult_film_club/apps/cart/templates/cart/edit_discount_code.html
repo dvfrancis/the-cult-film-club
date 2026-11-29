@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block extra_meta %}
 <meta name="description"
@@ -6,41 +7,26 @@
 <meta name="keywords" content="edit discount code, update discount, The Cult Film Club, cult films, film discounts">
 {% endblock %}
 
-{% block extra_head %}
-{% endblock %}
+{% block extra_title %}Edit "{{ code.code }}"{% endblock %}
 
-{% block extra_title %}
-Edit "{{ code.code }}"
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container header-container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-6">
-            <div class="card shadow-lg rounded-3 border-0 p-4 p-md-5 bg-white">
-                <h2 class="logo-font text-center mb-4">
-                    Edit Discount Code: {{ code.code }}
-                </h2>
-                <hr>
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        {{ form|crispy }}
-                    </div>
-                    <div class="d-flex flex-column flex-md-row justify-content-center align-items-center">
-                        <button type="submit" class="btn btn-success rounded-1 btn-lg mx-2 mb-2 text-uppercase"
-                            aria-label="Save changes to discount code">
-                            Save
-                        </button>
-                        <a href="{% url 'discount_codes_management' %}"
-                            class="btn btn-outline-black rounded-1 btn-lg mb-2 text-uppercase"
-                            aria-label="Cancel and return to discount codes list">
-                            Cancel
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
+<div class="page page--narrow">
+  <header class="page__head">
+    <h1 class="page__title">Edit discount code</h1>
+    <p class="page__lede">Changing <strong class="codes__code">{{ code.code }}</strong>. Dates cannot be in the past.</p>
+  </header>
+
+  <form method="post" class="codes__form" novalidate>
+    {% csrf_token %}
+    {{ form|crispy }}
+    <div class="form-actions">
+      <button type="submit" class="btn btn--ink">Save changes</button>
+      <a href="{% url 'discount_codes_management' %}" class="btn btn--line">Cancel</a>
     </div>
+  </form>
 </div>
 {% endblock %}

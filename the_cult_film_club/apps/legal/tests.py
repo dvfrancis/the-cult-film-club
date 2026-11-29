@@ -6,6 +6,7 @@ robots.txt and the brand icons.
 import json
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.test import RequestFactory, TestCase, override_settings
@@ -194,3 +195,59 @@ class ScrollableTableTests(TestCase):
         self.assertIn('tabindex="0"', tag)
         self.assertIn('role="region"', tag)
         self.assertIn('aria-label="Cookies used on this site"', tag)
+
+
+# latin and latin-ext for each family. Director names such as Andrzej
+# Żuławski and Shunya Itō need latin-ext.
+FONT_FILES = (
+    "league-gothic-latin.woff2",
+    "league-gothic-latin-ext.woff2",
+    "archivo-latin-var.woff2",
+    "archivo-latin-ext-var.woff2",
+)
+
+
+class SelfHostedFontTests(TestCase):
+    """The fonts are served from this site, not Google Fonts (issue #154)."""
+
+    def test_no_page_asks_google_fonts(self):
+        response = self.client.get(reverse("privacy"))
+        self.assertNotContains(response, "fonts.googleapis.com")
+        self.assertNotContains(response, "fonts.gstatic.com")
+
+    def test_the_server_error_page_asks_no_google_fonts(self):
+        path = settings.BASE_DIR / "templates/error_pages/server_error.html"
+        with open(path, encoding="utf-8") as page:
+            markup = page.read()
+        self.assertNotIn("fonts.googleapis.com", markup)
+        self.assertIn("/static/css/fonts.css", markup)
+
+    def test_league_gothic_is_preloaded_with_crossorigin(self):
+        response = self.client.get(reverse("privacy"))
+        href = static("fonts/league-gothic-latin.woff2")
+        self.assertContains(
+            response,
+            f'<link rel="preload" href="{href}" as="font" '
+            'type="font/woff2" crossorigin>',
+        )
+        self.assertContains(response, static("css/fonts.css"))
+
+    def test_the_font_css_names_both_families_and_files(self):
+        with open(finders.find("css/fonts.css"), encoding="utf-8") as css:
+            rules = css.read()
+        for text in (
+            'font-family: "League Gothic"',
+            'font-family: "Archivo"',
+            "font-weight: 400 900",
+            "font-stretch: 62% 125%",
+            "font-display: swap",
+        ):
+            self.assertIn(text, rules)
+        for name in FONT_FILES:
+            self.assertIn(name, rules)
+            self.assertIsNotNone(finders.find("fonts/" + name))
+
+    def test_the_font_files_are_woff2(self):
+        for name in FONT_FILES:
+            with open(finders.find("fonts/" + name), "rb") as font:
+                self.assertEqual(font.read(4), b"wOF2")

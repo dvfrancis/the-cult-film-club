@@ -111,3 +111,15 @@ class ErrorPageTests(TestCase):
         """
         response = self.client.get("/no-such-page-exists/")
         self.assertContains(response, "Cult Film Club", status_code=404)
+
+
+class SiteRecordTests(TestCase):
+    """Site 1 names the live domain, which allauth puts in its emails."""
+
+    def test_site_one_points_at_the_live_domain(self):
+        from django.contrib.sites.models import Site
+
+        self.assertEqual(
+            Site.objects.get(id=1).domain,
+            "cultfilmclub.dominicfrancis.co.uk",
+        )

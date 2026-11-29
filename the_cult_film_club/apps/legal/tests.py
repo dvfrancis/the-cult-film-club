@@ -102,3 +102,18 @@ class RobotsTxtTests(TestCase):
         response = self.client.get("/robots.txt")
         for prefix in ("/accounts/", "/account/", "/checkout/", "/admin/"):
             self.assertContains(response, "Disallow: " + prefix)
+
+
+class ScrollableTableTests(TestCase):
+    """
+    A table that scrolls sideways must take keyboard focus (issue #147).
+    """
+
+    def test_the_cookie_table_wrapper_is_a_focusable_named_region(self):
+        response = self.client.get(reverse("privacy"))
+        self.assertContains(
+            response,
+            '<div class="table-wrap" tabindex="0" role="region" '
+            'aria-label="Cookies used on this site">',
+            html=False,
+        )

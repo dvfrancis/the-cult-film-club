@@ -6,14 +6,18 @@ its context processors, so a page nobody looks at until something has already
 gone wrong is exactly the page that breaks quietly.
 """
 
+import html
+import re
 from decimal import Decimal
 
 from django.conf import settings
 from django.core.files.storage import default_storage
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from the_cult_film_club.apps.home.templatetags.seo import fit_description
 from the_cult_film_club.apps.releases.models import Images, Releases
 
 
@@ -122,4 +126,169 @@ class SiteRecordTests(TestCase):
         self.assertEqual(
             Site.objects.get(id=1).domain,
             "cultfilmclub.dominicfrancis.co.uk",
+        )
+
+
+def head_tag(response, attribute, name):
+    """
+    Return the value of one <meta> or <link> tag in a page, or None.
+
+    `attribute` is the key the tag is found by ("name", "property" or
+    "rel"). The value is read from content="" or, for a link, href="".
+    Shared with the release tests for issue #148.
+    """
+    pattern = r'<(?:meta|link) %s="%s" (?:content|href)="([^"]*)"' % (
+        attribute, re.escape(name)
+    )
+    match = re.search(pattern, response.content.decode())
+    return html.unescape(match.group(1)) if match else None
+
+
+class CanonicalTests(TestCase):
+    """Issue #148: every page names one address for search engines."""
+
+    def test_the_home_page_names_itself(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"), "http://testserver/"
+        )
+
+    def test_a_query_string_is_left_out(self):
+        response = self.client.get(reverse("releases"), {"q": "keep"})
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"),
+            "http://testserver/releases/",
+        )
+
+    def test_a_secure_request_gives_an_https_address(self):
+        """
+        In production nginx ends TLS and SECURE_PROXY_SSL_HEADER marks the
+        request secure. The test client's secure flag stands in for that.
+        """
+        response = self.client.get(reverse("releases"), secure=True)
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"),
+            "https://testserver/releases/",
+        )
+
+    def test_the_proxy_header_gives_an_https_address(self):
+        """
+        The production path: plain HTTP from nginx, with the header set.
+        nginx passes the Host header on. Without one, Django falls back to
+        SERVER_PORT, and the test client's port 80 would join the address.
+        """
+        with self.settings(
+            SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https")
+        ):
+            response = self.client.get(
+                reverse("releases"),
+                HTTP_HOST="testserver",
+                HTTP_X_FORWARDED_PROTO="https",
+            )
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"),
+            "https://testserver/releases/",
+        )
+
+    def test_the_404_page_still_renders(self):
+        response = self.client.get("/no-such-page-exists/?x=1")
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            head_tag(response, "rel", "canonical"),
+            "http://testserver/no-such-page-exists/",
+        )
+
+    def test_the_500_page_renders_without_a_request(self):
+        page = render_to_string("error_pages/server_error.html")
+        self.assertIn("Server error", page)
+
+
+class OpenGraphTests(TestCase):
+    """Issue #148: a shared link shows a title, a summary and an image."""
+
+    def setUp(self):
+        self.response = self.client.get(reverse("about"))
+
+    def test_the_site_name_and_type_are_set(self):
+        self.assertEqual(
+            head_tag(self.response, "property", "og:site_name"),
+            "The Cult Film Club",
+        )
+        self.assertEqual(
+            head_tag(self.response, "property", "og:type"), "website"
+        )
+
+    def test_the_title_is_set(self):
+        self.assertTrue(head_tag(self.response, "property", "og:title"))
+
+    def test_the_description_repeats_the_meta_description(self):
+        description = head_tag(self.response, "name", "description")
+        self.assertTrue(description)
+        self.assertEqual(
+            head_tag(self.response, "property", "og:description"),
+            description,
+        )
+
+    def test_the_url_matches_the_canonical(self):
+        self.assertEqual(
+            head_tag(self.response, "property", "og:url"),
+            head_tag(self.response, "rel", "canonical"),
+        )
+
+    def test_the_default_image_is_an_absolute_https_address(self):
+        image = head_tag(self.response, "property", "og:image")
+        self.assertTrue(image.startswith("https://"), image)
+        self.assertTrue(
+            image.endswith("site/The_Keep_Banner_resized_llxpbs"), image
+        )
+
+    def test_the_twitter_card_uses_the_large_image(self):
+        self.assertEqual(
+            head_tag(self.response, "name", "twitter:card"),
+            "summary_large_image",
+        )
+
+    def test_the_home_page_title_comes_from_its_block(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(
+            head_tag(response, "property", "og:title"),
+            "Cult films on DVD, Blu-ray and 4K",
+        )
+
+    def test_quotes_in_a_title_cannot_break_out_of_the_attribute(self):
+        """The search page title wraps the query in literal quotes."""
+        response = self.client.get(reverse("releases"), {"q": 'a"<b>'})
+        page = response.content.decode()
+        self.assertNotIn('"<b>', page)
+        self.assertIn('a&quot;&lt;b&gt;', page)
+        self.assertEqual(
+            head_tag(response, "property", "og:title"),
+            'Search results for "a"<b>"',
+        )
+
+    def test_each_tag_appears_once(self):
+        page = self.response.content.decode()
+        for tag in ('name="description"', 'rel="canonical"',
+                    'property="og:image"'):
+            self.assertEqual(page.count(tag), 1, tag)
+
+
+class FitDescriptionTests(TestCase):
+    """The filter that keeps a description inside 160 characters."""
+
+    def test_short_text_is_unchanged(self):
+        self.assertEqual(
+            fit_description("The Keep, 1983."), "The Keep, 1983."
+        )
+
+    def test_long_text_ends_on_a_whole_word(self):
+        self.assertEqual(
+            fit_description("alpha beta gamma delta", 14),
+            "alpha beta…",
+        )
+
+    def test_an_entity_counts_as_one_character(self):
+        # "Body&#x27;s" is six characters to a reader, not eleven
+        self.assertEqual(
+            fit_description("Body&#x27;s Tears", 12), "Body&#x27;s Tears"
         )

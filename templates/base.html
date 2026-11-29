@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static seo %}<!doctype html>
 <html lang="en-GB">
 
 <head>
@@ -8,10 +8,38 @@
   <meta name="theme-color" content="#17120f">
   {% endblock %}
 
+  {# A page fills each of these blocks once. capture keeps the output, so #}
+  {# the same text also feeds the Open Graph tags below. Issue #148. #}
+  {% capture page_title %}{% block extra_title %}{% block head_title %}{% endblock %}{% endblock %}{% endcapture %}
+  {% capture page_description %}{% block meta_description %}{% endblock %}{% endcapture %}
+  {% canonical_url as page_url %}
+
+  {% if page_description %}
+  <meta name="description" content="{{ page_description }}">
+  {% endif %}
+
   {% block extra_meta %}
   {% endblock %}
 
-  <title>The Cult Film Club | {% block extra_title %}{% block head_title %}{% endblock %}{% endblock %}</title>
+  <title>{% block title %}The Cult Film Club | {{ page_title }}{% endblock %}</title>
+
+  {% block canonical %}
+  {% if page_url %}
+  <link rel="canonical" href="{{ page_url }}">
+  {% endif %}
+  {% endblock %}
+
+  {% block social_meta %}
+  <meta property="og:site_name" content="The Cult Film Club">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ page_title|default:'The Cult Film Club' }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ page_description }}{% endblock %}">
+  {% if page_url %}
+  <meta property="og:url" content="{% block og_url %}{{ page_url }}{% endblock %}">
+  {% endif %}
+  <meta property="og:image" content="{% block og_image %}{% default_share_image %}{% endblock %}">
+  <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
+  {% endblock %}
 
   {% block corecss %}
   <link rel="preconnect" href="https://fonts.googleapis.com">

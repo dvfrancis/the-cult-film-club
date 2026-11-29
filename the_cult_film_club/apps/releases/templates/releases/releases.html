@@ -1,10 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block extra_meta %}
-<meta name="description"
-  content="Browse the catalogue of cult films on DVD, Blu-ray and 4K. Filter by genre, subgenre, director and decade.">
-{% endblock %}
+{% block meta_description %}Browse the catalogue of cult films on DVD, Blu-ray and 4K. Filter by genre, subgenre, director and decade.{% endblock %}
 
 {% block extra_title %}{% if search_term %}Search results for "{{ search_term }}"{% else %}The catalogue{% endif %}{% endblock %}
 

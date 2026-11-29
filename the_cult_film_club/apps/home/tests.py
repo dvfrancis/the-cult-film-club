@@ -113,6 +113,59 @@ class ErrorPageTests(TestCase):
         self.assertContains(response, "Cult Film Club", status_code=404)
 
 
+class PermissionsPolicyTests(TestCase):
+    """The Permissions-Policy header from issue #149."""
+
+    def directives(self, response):
+        header = response["Permissions-Policy"]
+        return dict(
+            part.strip().split("=", 1) for part in header.split(",")
+        )
+
+    def test_a_normal_page_sends_the_header(self):
+        response = self.client.get(reverse("home"))
+        self.assertIn("Permissions-Policy", response)
+
+    def test_an_error_page_sends_the_header(self):
+        response = self.client.get("/no-such-page-exists/")
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("Permissions-Policy", response)
+
+    def test_payment_is_allowed_for_this_site_and_stripe(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(
+            self.directives(response)["payment"],
+            '(self "https://js.stripe.com" "https://*.js.stripe.com")',
+        )
+
+    def test_the_camera_is_turned_off(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(self.directives(response)["camera"], "()")
+
+    def test_withdrawn_features_are_not_sent(self):
+        """Unknown names make Chromium log a warning on every page."""
+        directives = self.directives(self.client.get(reverse("home")))
+        self.assertNotIn("interest-cohort", directives)
+        self.assertNotIn("browsing-topics", directives)
+
+    def test_a_header_the_view_set_is_left_alone(self):
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+
+        from the_cult_film_club.middleware import (
+            PermissionsPolicyMiddleware,
+        )
+
+        def view(request):
+            response = HttpResponse()
+            response["Permissions-Policy"] = "camera=(self)"
+            return response
+
+        middleware = PermissionsPolicyMiddleware(view)
+        response = middleware(RequestFactory().get("/"))
+        self.assertEqual(response["Permissions-Policy"], "camera=(self)")
+
+
 class SiteRecordTests(TestCase):
     """Site 1 names the live domain, which allauth puts in its emails."""
 

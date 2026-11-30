@@ -105,9 +105,7 @@ class ContentSecurityPolicyMiddleware:
             policy["report-uri"] = [report_uri]
             policy["report-to"] = [self.endpoint_name]
         self.value = serialise_csp(policy) if policy else ""
-        self.reporting = (
-            f'{self.endpoint_name}="{report_uri}"' if report_uri else ""
-        )
+        self.report_uri = report_uri
 
     def __call__(self, request):
         response = self.get_response(request)
@@ -119,6 +117,12 @@ class ContentSecurityPolicyMiddleware:
             and "Content-Security-Policy-Report-Only" not in response
         ):
             response[self.header] = self.value
-            if self.reporting:
-                response["Reporting-Endpoints"] = self.reporting
+            if self.report_uri:
+                # Absolute, because every example in Chromium's Reporting
+                # API docs is, and a dropped endpoint would mean no reports
+                # from Chromium at all. report-uri above may stay relative.
+                endpoint = request.build_absolute_uri(self.report_uri)
+                response["Reporting-Endpoints"] = (
+                    f'{self.endpoint_name}="{endpoint}"'
+                )
         return response

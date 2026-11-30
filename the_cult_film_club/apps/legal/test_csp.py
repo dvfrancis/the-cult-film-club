@@ -44,7 +44,8 @@ class HeaderTests(TestCase):
         self.assertIn("report-uri /csp-report/", policy)
         self.assertIn("report-to csp-endpoint", policy)
         self.assertEqual(
-            response["Reporting-Endpoints"], 'csp-endpoint="/csp-report/"'
+            response["Reporting-Endpoints"],
+            'csp-endpoint="http://testserver/csp-report/"',
         )
 
     def test_the_policy_allows_what_the_site_loads(self):

@@ -220,7 +220,7 @@ class SelfHostedFontTests(TestCase):
         with open(path, encoding="utf-8") as page:
             markup = page.read()
         self.assertNotIn("fonts.googleapis.com", markup)
-        self.assertIn("/static/css/fonts.css", markup)
+        self.assertIn("/static/css/site.css", markup)
 
     def test_league_gothic_is_preloaded_with_crossorigin(self):
         response = self.client.get(reverse("privacy"))
@@ -230,7 +230,8 @@ class SelfHostedFontTests(TestCase):
             f'<link rel="preload" href="{href}" as="font" '
             'type="font/woff2" crossorigin>',
         )
-        self.assertContains(response, static("css/fonts.css"))
+        # fonts.css reaches the page inside site.css (issue #162)
+        self.assertContains(response, static("css/site.css"))
 
     def test_the_font_css_names_both_families_and_files(self):
         with open(finders.find("css/fonts.css"), encoding="utf-8") as css:

@@ -51,11 +51,10 @@
   {# headline, so it is preloaded to stop the late swap moving the page. #}
   {# A font preload needs crossorigin even on the same origin. #}
   <link rel="preload" href="{% static 'fonts/league-gothic-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
-  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  {# One file built from fonts, tokens, base, layout and components by #}
+  {# manage.py build_css (issue #162). Five links blocked the first #}
+  {# paint five times over. Edit the source files, then rebuild. #}
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% endblock %}
 
   {% block extra_css %}

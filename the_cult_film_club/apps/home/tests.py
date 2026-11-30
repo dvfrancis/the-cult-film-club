@@ -443,3 +443,42 @@ class HeadBlockNameTests(TestCase):
         )
         self.assertNotIn('property="og:description"', page)
         self.assertNotIn('name="description"', page)
+
+
+class CoreStylesheetTests(TestCase):
+    """Issue #162: one core stylesheet, built from the source files."""
+
+    def test_site_css_matches_the_sources(self):
+        """
+        Fails when a source stylesheet changed and build_css was not run.
+        Fix: run manage.py build_css and commit static/css/site.css.
+        """
+        from the_cult_film_club.apps.home.management.commands import (
+            build_css,
+        )
+
+        path = build_css.css_dir() / build_css.OUTPUT
+        self.assertEqual(path.read_text(encoding="utf-8"), build_css.build())
+
+    def test_every_source_rule_reaches_site_css(self):
+        from the_cult_film_club.apps.home.management.commands import (
+            build_css,
+        )
+
+        built = build_css.build()
+        for marker in (
+            '@font-face',
+            "--stock",
+            ".table-wrap:focus-visible",
+        ):
+            self.assertIn(marker, built)
+        # Comments are stripped, apart from the one generated header
+        self.assertEqual(built.count("/*"), 1)
+
+    def test_a_page_links_one_core_stylesheet(self):
+        from django.templatetags.static import static
+
+        body = self.client.get(reverse("home")).content.decode()
+        self.assertIn(static("css/site.css"), body)
+        for name in ("fonts", "tokens", "base", "layout", "components"):
+            self.assertNotIn(static(f"css/{name}.css"), body)

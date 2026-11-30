@@ -292,6 +292,8 @@ MIDDLEWARE = [
     # Issue #149. Next to SecurityMiddleware, which sets the other security
     # headers, and outside WhiteNoise so static files get the header too.
     "the_cult_film_club.middleware.PermissionsPolicyMiddleware",
+    # Issue #166. Same place and reason as the line above.
+    "the_cult_film_club.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # Serve static files
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -318,7 +320,8 @@ MIDDLEWARE = [
 # this feature gates. Stripe's docs give no Permissions-Policy value of their
 # own, so the origins mirror their frame-src list.
 #
-# Content-Security-Policy is deliberately not set yet. See the middleware.
+# Content-Security-Policy (issue #166), sent by
+# the_cult_film_club.middleware.ContentSecurityPolicyMiddleware.
 PERMISSIONS_POLICY = {
     "accelerometer": [],
     "bluetooth": [],
@@ -333,6 +336,62 @@ PERMISSIONS_POLICY = {
     "payment": ["self", "https://js.stripe.com", "https://*.js.stripe.com"],
     "serial": [],
     "usb": [],
+}
+
+# Content-Security-Policy (issue #166). Report-only first: the browser posts
+# what the policy would block to CSP_REPORT_URI, which logs it, and blocks
+# nothing. Read the reports, adjust the sources, then set CSP_REPORT_ONLY to
+# False to enforce the same policy.
+#
+# Where each source comes from:
+#   js.stripe.com, *.js.stripe.com   Stripe.js and its Elements frames
+#   hooks.stripe.com                 3D Secure challenge frames
+#   api.stripe.com                   Stripe.js calls from the page
+#   www.googletagmanager.com         gtag.js, loaded by consent.js after
+#                                    consent (issue #111)
+#   *.google-analytics.com,          GA4 collection requests and pixels
+#   *.analytics.google.com
+#   media.cultfilmclub...            release artwork and banners
+#
+# style-src has no 'unsafe-inline'. The templates carry no style attributes
+# (separation of concerns), and setting element.style from a script is not
+# affected. Rich text keeps no style attribute either (issue #164).
+CSP_REPORT_ONLY = True
+CSP_REPORT_URI = "/csp-report/"
+CONTENT_SECURITY_POLICY = {
+    "default-src": ["'self'"],
+    "script-src": [
+        "'self'",
+        "https://js.stripe.com",
+        "https://*.js.stripe.com",
+        "https://www.googletagmanager.com",
+    ],
+    "style-src": ["'self'"],
+    "img-src": [
+        "'self'",
+        "data:",
+        "https://media.cultfilmclub.dominicfrancis.co.uk",
+        "https://*.google-analytics.com",
+        "https://*.googletagmanager.com",
+        "https://*.stripe.com",
+    ],
+    "font-src": ["'self'"],
+    "connect-src": [
+        "'self'",
+        "https://api.stripe.com",
+        "https://*.google-analytics.com",
+        "https://*.analytics.google.com",
+        "https://*.googletagmanager.com",
+    ],
+    "frame-src": [
+        "https://js.stripe.com",
+        "https://*.js.stripe.com",
+        "https://hooks.stripe.com",
+    ],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+    "base-uri": ["'self'"],
+    "object-src": ["'none'"],
 }
 
 # CLOUDINARY_STORAGE used to sit here. Images moved to S3 and CloudFront in

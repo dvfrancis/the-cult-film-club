@@ -4,6 +4,8 @@ from django.db.models import Avg
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django_ckeditor_5.fields import CKEditor5Field
 
+from the_cult_film_club.rich_text import clean_fields
+
 from . import variants
 
 
@@ -45,6 +47,11 @@ class Releases(models.Model):
     def featured_image(self):
         return self.images.filter(is_featured=True).first()
 
+    def save(self, *args, **kwargs):
+        # Issue #164: rich text is cleaned before it is stored.
+        clean_fields(self, "description", "special_features")
+        super().save(*args, **kwargs)
+
 
 class Rating(models.Model):
     class Meta:
@@ -80,6 +87,11 @@ class Rating(models.Model):
             f"{self.user.username} rated "
             f"{self.title.title} as {self.rating}"
         )
+
+    def save(self, *args, **kwargs):
+        # Issue #164: rich text is cleaned before it is stored.
+        clean_fields(self, "review")
+        super().save(*args, **kwargs)
 
 
 class Images(models.Model):

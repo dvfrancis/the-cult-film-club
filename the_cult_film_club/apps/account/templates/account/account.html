@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% load release_images %}
+{% load release_images rich_text %}
 {% block meta_description %}Manage your profile, addresses, order history, and wishlist on The Cult Film Club. Update your photo, add or edit addresses, view past orders, and manage your wishlist items.{% endblock %}
 
 {% block extra_meta %}
@@ -147,7 +147,7 @@
             {% endwith %}
             <h3 class="hb__title"><a href="{% url 'release_details' release.id %}">{{ release.title }}</a></h3>
             <p class="hb__edition vault__priority">{{ item.priority }} priority</p>
-            <div class="hb__credit vault__notes">{{ item.notes|default_if_none:"No notes"|safe }}</div>
+            <div class="hb__credit vault__notes">{{ item.notes|default_if_none:"No notes"|clean_html }}</div>
 
             <div class="vault__actions">
               {% if release.copies_available > 0 %}

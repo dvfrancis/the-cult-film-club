@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static seo release_images %}
+{% load static seo release_images rich_text %}
 
 {% comment %}
   Issue #148. Google cuts a description after 160 characters, and the
@@ -95,7 +95,7 @@
         {% if release.resolution %}<div><dt>Disc</dt><dd>{{ release.resolution }}</dd></div>{% endif %}
         {% if release.packaging %}<div><dt>Packaging</dt><dd>{{ release.packaging }}</dd></div>{% endif %}
         {% if release.censor_status %}<div><dt>Censorship</dt><dd>{{ release.censor_status }}</dd></div>{% endif %}
-        {% if release.special_features %}<div><dt>Extras</dt><dd class="prose sheet__extras">{{ release.special_features|safe }}</dd></div>{% endif %}
+        {% if release.special_features %}<div><dt>Extras</dt><dd class="prose sheet__extras">{{ release.special_features|clean_html }}</dd></div>{% endif %}
         {% if release.release_date %}<div><dt>Released</dt><dd>{{ release.release_date|date:"j F Y" }}</dd></div>{% endif %}
         <div><dt>Copies</dt><dd>{% if release.copies_available == 0 %}Sold out{% else %}{{ release.copies_available }} available{% endif %}</dd></div>
       </dl>
@@ -202,7 +202,7 @@
   {% if release.description %}
   <section class="section sheet__about" aria-labelledby="about-title">
     <h2 class="section__title" id="about-title">About the film</h2>
-    <div class="prose">{{ release.description|safe }}</div>
+    <div class="prose">{{ release.description|clean_html }}</div>
   </section>
   {% endif %}
 
@@ -225,7 +225,7 @@
             <p class="review__date"><time datetime="{{ review.date_added|date:'Y-m-d' }}">{{ review.date_added|date:"j M Y" }}</time></p>
           </header>
           {% if review.review %}
-          <div class="prose review__body">{{ review.review|safe }}</div>
+          <div class="prose review__body">{{ review.review|clean_html }}</div>
           {% endif %}
         </article>
         {% empty %}

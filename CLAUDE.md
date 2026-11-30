@@ -174,9 +174,12 @@ migrations stay, because those have to keep working from an empty database.
 
 ## Gotchas
 
-- `requirements.txt` is UTF-16 LE with CRLF line endings. pip decodes it fine,
-  but git treats it as binary and diffs are unreadable. Preserve the encoding
-  when editing, or convert it to UTF-8 as a deliberate standalone change.
+- `requirements.txt` is plain UTF-8 since commit c63e21f. It used to be
+  UTF-16 LE, and older notes may still say so.
+- Rich text from CKEditor fields goes through `clean_html`
+  (`the_cult_film_club/rich_text.py`) on save and on display. Use the
+  `clean_html` filter, never `|safe`, for any field a user can write
+  (issue #164).
 - `staticfiles/` is committed. Production uses WhiteNoise's
   `CompressedManifestStaticFilesStorage`, so `collectstatic` must be re-run
   when static assets change.

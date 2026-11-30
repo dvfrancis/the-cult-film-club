@@ -180,5 +180,9 @@ migrations stay, because those have to keep working from an empty database.
 - `staticfiles/` is committed. Production uses WhiteNoise's
   `CompressedManifestStaticFilesStorage`, so `collectstatic` must be re-run
   when static assets change.
+- Pages link `static/css/site.css`, which `manage.py build_css` makes from
+  `fonts.css`, `tokens.css`, `base.css`, `layout.css` and `components.css`.
+  Edit those source files, then run `build_css` before `collectstatic`. A
+  test fails when `site.css` is out of date (issue #162).
 - `README.md` and `TESTING.md` are ~90KB assessment documents, not developer
   guides. Grep them rather than reading them whole.

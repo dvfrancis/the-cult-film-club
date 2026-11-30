@@ -2,6 +2,8 @@ from django.db import models
 from django.core.validators import validate_email
 from django_ckeditor_5.fields import CKEditor5Field
 
+from the_cult_film_club.rich_text import clean_fields
+
 
 class ContactUs(models.Model):
     """
@@ -44,3 +46,8 @@ class ContactUs(models.Model):
 
     def __str__(self):
         return f"Message submitted by {self.first_name} {self.last_name}"
+
+    def save(self, *args, **kwargs):
+        # Issue #164: rich text is cleaned before it is stored.
+        clean_fields(self, "message")
+        super().save(*args, **kwargs)

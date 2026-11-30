@@ -5,6 +5,8 @@ from django.dispatch import receiver
 from django_ckeditor_5.fields import CKEditor5Field
 from django_countries.fields import CountryField
 
+from the_cult_film_club.rich_text import clean_fields
+
 
 class Profile(models.Model):
     """
@@ -135,6 +137,11 @@ class WishlistItem(models.Model):
 
     def __str__(self):
         return f"{self.title} in {self.wishlist} (Priority: {self.priority})"
+
+    def save(self, *args, **kwargs):
+        # Issue #164: rich text is cleaned before it is stored.
+        clean_fields(self, "notes")
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = "Wishlist Item"

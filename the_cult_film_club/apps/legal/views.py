@@ -1,6 +1,17 @@
-"""Views for the privacy policy, the sitemap and robots.txt."""
+"""
+Views for the privacy policy, the sitemap, robots.txt and the CSP report
+endpoint.
+"""
+
+import json
+import logging
+import re
+from urllib.parse import urlsplit
 
 from django.contrib.sites.requests import RequestSite
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django.shortcuts import render
 from django.template.response import TemplateResponse
 
@@ -41,3 +52,94 @@ def sitemap(request):
 def robots_txt(request):
     """Serve robots.txt as plain text from templates/robots.txt."""
     return render(request, "robots.txt", content_type="text/plain")
+
+
+csp_logger = logging.getLogger("the_cult_film_club.csp")
+
+# A browser report is a few hundred bytes. Anything far larger is not one.
+CSP_REPORT_MAX_BYTES = 16 * 1024
+
+# Path segments that look like tokens: password reset keys, email
+# confirmation keys, unsubscribe tokens. They are replaced before a path is
+# logged, so the log never holds a working link.
+TOKEN_SEGMENT = re.compile(r"/[A-Za-z0-9_:\-]{20,}")
+
+
+def _safe_url(value):
+    """Keep the origin and path of a URL, without the query or tokens."""
+    if not value:
+        return ""
+    value = str(value)
+    if "://" not in value:
+        # Keywords the browser sends in place of a URL: inline, eval, data
+        return value[:40]
+    parts = urlsplit(value)
+    path = TOKEN_SEGMENT.sub("/<token>", parts.path)
+    return f"{parts.scheme}://{parts.netloc}{path}"[:200]
+
+
+def _violations(payload):
+    """
+    Yield one dict per violation, from either report format.
+
+    report-uri posts {"csp-report": {...}} with hyphenated keys.
+    report-to posts a list of {"type": "csp-violation", "body": {...}} with
+    camelCase keys.
+    """
+    if isinstance(payload, dict) and "csp-report" in payload:
+        r = payload["csp-report"] or {}
+        yield {
+            "page": r.get("document-uri"),
+            "directive": r.get("effective-directive")
+            or r.get("violated-directive"),
+            "blocked": r.get("blocked-uri"),
+            "source": r.get("source-file"),
+            "line": r.get("line-number"),
+        }
+    elif isinstance(payload, list):
+        for item in payload:
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") != "csp-violation":
+                continue
+            b = item.get("body") or {}
+            yield {
+                "page": b.get("documentURL"),
+                "directive": b.get("effectiveDirective"),
+                "blocked": b.get("blockedURL"),
+                "source": b.get("sourceFile"),
+                "line": b.get("lineNumber"),
+            }
+
+
+@csrf_exempt
+@require_POST
+def csp_report(request):
+    """
+    Log Content-Security-Policy violation reports (issue #166).
+
+    Browsers post these without a CSRF token or a session, so the view is
+    CSRF exempt. It stores nothing and logs no IP address or query string.
+    Each violation is one JSON line from the the_cult_film_club.csp logger,
+    so on the server:
+
+        journalctl -u cultfilmclub | grep the_cult_film_club.csp
+
+    It always answers 204, so a malformed report gives a sender nothing
+    to learn from.
+    """
+    body = request.body[:CSP_REPORT_MAX_BYTES + 1]
+    if len(body) <= CSP_REPORT_MAX_BYTES:
+        try:
+            payload = json.loads(body)
+        except ValueError:
+            payload = None
+        for v in _violations(payload):
+            csp_logger.warning(json.dumps({
+                "page": _safe_url(v["page"]),
+                "directive": str(v["directive"] or "")[:60],
+                "blocked": _safe_url(v["blocked"]),
+                "source": _safe_url(v["source"]),
+                "line": v["line"] if isinstance(v["line"], int) else None,
+            }))
+    return HttpResponse(status=204)

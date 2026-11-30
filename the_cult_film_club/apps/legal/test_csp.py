@@ -1,0 +1,157 @@
+"""
+Tests for the Content-Security-Policy header and report endpoint
+(issue #166).
+"""
+
+import json
+import logging
+
+from django.http import HttpResponse, JsonResponse
+from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.test.utils import override_settings
+from django.urls import reverse
+
+from the_cult_film_club.middleware import (
+    ContentSecurityPolicyMiddleware,
+    serialise_csp,
+)
+
+REPORT_ONLY = "Content-Security-Policy-Report-Only"
+ENFORCED = "Content-Security-Policy"
+
+
+class SerialiseTests(SimpleTestCase):
+    def test_directives_join_with_semicolons(self):
+        self.assertEqual(
+            serialise_csp({
+                "default-src": ["'self'"],
+                "img-src": ["'self'", "https://x.example"],
+                "upgrade-insecure-requests": [],
+            }),
+            "default-src 'self'; img-src 'self' https://x.example; "
+            "upgrade-insecure-requests",
+        )
+
+
+class HeaderTests(TestCase):
+    def test_a_page_gets_the_report_only_header(self):
+        response = self.client.get(reverse("privacy"))
+        policy = response[REPORT_ONLY]
+        self.assertNotIn(ENFORCED, response)
+        self.assertIn("default-src 'self'", policy)
+        self.assertIn("frame-src https://js.stripe.com", policy)
+        self.assertIn("object-src 'none'", policy)
+        self.assertIn("report-uri /csp-report/", policy)
+        self.assertIn("report-to csp-endpoint", policy)
+        self.assertEqual(
+            response["Reporting-Endpoints"], 'csp-endpoint="/csp-report/"'
+        )
+
+    def test_the_policy_allows_what_the_site_loads(self):
+        policy = self.client.get(reverse("privacy"))[REPORT_ONLY]
+        for source in (
+            "https://www.googletagmanager.com",
+            "https://media.cultfilmclub.dominicfrancis.co.uk",
+            "https://api.stripe.com",
+            "https://hooks.stripe.com",
+        ):
+            self.assertIn(source, policy)
+        # No inline script or style is allowed
+        self.assertNotIn("unsafe-inline", policy)
+        self.assertNotIn("unsafe-eval", policy)
+
+    def _middleware(self, response):
+        return ContentSecurityPolicyMiddleware(lambda request: response)
+
+    def test_non_html_responses_get_no_header(self):
+        response = self._middleware(JsonResponse({}))(
+            RequestFactory().get("/")
+        )
+        self.assertNotIn(REPORT_ONLY, response)
+
+    @override_settings(CSP_REPORT_ONLY=False)
+    def test_the_switch_enforces_the_same_policy(self):
+        response = self._middleware(HttpResponse("<p>x</p>"))(
+            RequestFactory().get("/")
+        )
+        self.assertIn(ENFORCED, response)
+        self.assertNotIn(REPORT_ONLY, response)
+
+    def test_a_view_with_its_own_policy_is_left_alone(self):
+        own = HttpResponse("<p>x</p>")
+        own[ENFORCED] = "default-src 'none'"
+        response = self._middleware(own)(RequestFactory().get("/"))
+        self.assertEqual(response[ENFORCED], "default-src 'none'")
+        self.assertNotIn(REPORT_ONLY, response)
+
+
+class ReportEndpointTests(TestCase):
+    url = "/csp-report/"
+
+    def post(self, payload, content_type="application/csp-report"):
+        body = payload if isinstance(payload, str) else json.dumps(payload)
+        with self.assertLogs("the_cult_film_club.csp", "WARNING") as logs:
+            # assertLogs needs at least one record, so a marker goes first
+            # and the cases that log nothing can still be tested.
+            logging.getLogger("the_cult_film_club.csp").warning("{}")
+            response = self.client.post(
+                self.url, body, content_type=content_type
+            )
+        self.assertEqual(response.status_code, 204)
+        return [json.loads(r.split(":", 2)[2]) for r in logs.output[1:]]
+
+    def test_a_report_uri_report_is_logged(self):
+        (entry,) = self.post({"csp-report": {
+            "document-uri": "https://site.example/releases/?q=secret",
+            "effective-directive": "script-src-elem",
+            "blocked-uri": "https://evil.example/x.js?token=1",
+            "source-file": "https://site.example/static/base.js",
+            "line-number": 12,
+        }})
+        self.assertEqual(entry["page"], "https://site.example/releases/")
+        self.assertEqual(entry["directive"], "script-src-elem")
+        self.assertEqual(entry["blocked"], "https://evil.example/x.js")
+        self.assertEqual(entry["line"], 12)
+
+    def test_a_report_to_report_is_logged(self):
+        (entry,) = self.post([{
+            "type": "csp-violation",
+            "body": {
+                "documentURL": "https://site.example/",
+                "effectiveDirective": "img-src",
+                "blockedURL": "https://img.example/a.png",
+            },
+        }], content_type="application/reports+json")
+        self.assertEqual(entry["directive"], "img-src")
+        self.assertEqual(entry["blocked"], "https://img.example/a.png")
+
+    def test_tokens_in_paths_are_removed(self):
+        (entry,) = self.post({"csp-report": {
+            "document-uri": "https://site.example/accounts/password/reset/"
+                            "key/3-c1a2b3c4d5e6f7a8b9c0d1e2f3/",
+            "effective-directive": "img-src",
+            "blocked-uri": "inline",
+        }})
+        self.assertEqual(
+            entry["page"],
+            "https://site.example/accounts/password/reset/key/<token>/",
+        )
+        self.assertEqual(entry["blocked"], "inline")
+
+    def test_bad_input_is_answered_and_not_logged(self):
+        self.assertEqual(self.post("not json"), [])
+        self.assertEqual(self.post({"something": "else"}), [])
+        self.assertEqual(self.post([{"type": "deprecation"}]), [])
+        self.assertEqual(self.post("x" * 20000), [])
+
+    def test_only_post_is_accepted(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_no_csrf_token_is_needed(self):
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(
+            self.url, "{}", content_type="application/csp-report"
+        )
+        self.assertEqual(response.status_code, 204)

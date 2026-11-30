@@ -10,6 +10,7 @@ urlpatterns = [
     path("privacy/", views.privacy, name="privacy"),
     path("sitemap.xml", views.sitemap, name="sitemap"),
     path("robots.txt", views.robots_txt, name="robots_txt"),
+    path("csp-report/", views.csp_report, name="csp_report"),
     # Browsers and feed readers ask for /favicon.ico at the root whatever
     # the page links (issue #153). The target is the unhashed static name
     # on purpose: browsers cache a 301 for good, and a hashed name would

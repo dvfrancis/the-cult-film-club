@@ -631,13 +631,18 @@ DELIVERY_RATE = Decimal('5')
 # and base.html then loads no analytics code at all, which is what local
 # development and the test suite want.
 #
+# In production the value is the SSM parameter
+# /cultfilmclub/GA_MEASUREMENT_ID. fetch-app-env copies it into the
+# environment file each time the service starts, so changing the property
+# needs a put-parameter and a restart, with no deploy.
+#
 # The tag only runs after the visitor consents, through the cookie banner.
 # Nothing here changes that; this setting only names the property.
 #
-# No Content-Security-Policy is set anywhere in this repository, so there
-# is no list of hosts to extend. nginx lives in another repository; if a
-# policy is ever added there, it has to allow www.googletagmanager.com and
-# *.google-analytics.com or the tag will be blocked after consent.
+# CONTENT_SECURITY_POLICY (issue #166) has to allow the hosts the tag uses:
+# www.googletagmanager.com for the script, and the Google Analytics hosts
+# under img-src and connect-src. If the tag starts to use another host,
+# add it there, or the tag is blocked once the policy is enforced.
 GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "")
 
 # Stripe payment settings

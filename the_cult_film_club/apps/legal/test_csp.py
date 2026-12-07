@@ -139,11 +139,52 @@ class ReportEndpointTests(TestCase):
         )
         self.assertEqual(entry["blocked"], "inline")
 
-    def test_bad_input_is_answered_and_not_logged(self):
-        self.assertEqual(self.post("not json"), [])
-        self.assertEqual(self.post({"something": "else"}), [])
-        self.assertEqual(self.post([{"type": "deprecation"}]), [])
-        self.assertEqual(self.post("x" * 20000), [])
+    def test_a_lone_report_to_item_is_logged(self):
+        # WebKit can post one report-to item without the list around it
+        (entry,) = self.post({
+            "type": "csp-violation",
+            "body": {
+                "documentURL": "https://site.example/releases/",
+                "effectiveDirective": "script-src-elem",
+                "blockedURL": "https://cdn.example/a.js",
+            },
+        }, content_type="application/reports+json")
+        self.assertEqual(entry["page"], "https://site.example/releases/")
+        self.assertEqual(entry["directive"], "script-src-elem")
+        self.assertEqual(entry["blocked"], "https://cdn.example/a.js")
+
+    def test_bad_input_logs_its_outline_only(self):
+        (entry,) = self.post("not json")
+        self.assertEqual(entry["unread"]["json"], "unparsed")
+        self.assertEqual(
+            entry["unread"]["content_type"], "application/csp-report"
+        )
+
+        (entry,) = self.post({"something": "https://secret.example/t"})
+        self.assertEqual(
+            entry["unread"], {
+                "json": "object",
+                "keys": ["something"],
+                "content_type": "application/csp-report",
+            },
+        )
+        self.assertNotIn("secret", json.dumps(entry))
+
+        (entry,) = self.post([{"type": "deprecation", "body": {}}])
+        self.assertEqual(entry["unread"]["json"], "array")
+        self.assertEqual(entry["unread"]["types"], ["deprecation"])
+        self.assertEqual(entry["unread"]["keys"], ["body", "type"])
+
+        (entry,) = self.post("x" * 20000)
+        self.assertEqual(entry["unread"], {"json": "too large"})
+
+    def test_a_readable_report_logs_no_unread_line(self):
+        entries = self.post({"csp-report": {
+            "effective-directive": "img-src",
+            "blocked-uri": "https://img.example/a.png",
+        }})
+        self.assertEqual(len(entries), 1)
+        self.assertNotIn("unread", entries[0])
 
     def test_only_post_is_accepted(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
@@ -152,7 +193,9 @@ class ReportEndpointTests(TestCase):
         from django.test import Client
 
         client = Client(enforce_csrf_checks=True)
-        response = client.post(
-            self.url, "{}", content_type="application/csp-report"
-        )
+        # An empty object is logged as unread; capture it to keep output clean
+        with self.assertLogs("the_cult_film_club.csp", "WARNING"):
+            response = client.post(
+                self.url, "{}", content_type="application/csp-report"
+            )
         self.assertEqual(response.status_code, 204)

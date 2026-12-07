@@ -84,8 +84,13 @@ def _violations(payload):
 
     report-uri posts {"csp-report": {...}} with hyphenated keys.
     report-to posts a list of {"type": "csp-violation", "body": {...}} with
-    camelCase keys.
+    camelCase keys. A report-to item can also come alone, not in a list.
+    The only real-browser reports in the first week (Chrome on an iPhone,
+    which uses WebKit) were dropped without a log line, and a lone item is
+    the likely cause, so it is accepted too.
     """
+    if isinstance(payload, dict) and payload.get("type") == "csp-violation":
+        payload = [payload]
     if isinstance(payload, dict) and "csp-report" in payload:
         r = payload["csp-report"] or {}
         yield {
@@ -112,6 +117,30 @@ def _violations(payload):
             }
 
 
+def _shape(payload):
+    """
+    Describe a body the view cannot read, without any of its values.
+
+    Only the JSON type, the key names and any report "type" are kept, so
+    the line shows which format a browser sent and holds no URL or token.
+    """
+    def keys(d):
+        return sorted(str(k)[:40] for k in d)[:10]
+
+    if isinstance(payload, dict):
+        return {"json": "object", "keys": keys(payload)}
+    if isinstance(payload, list):
+        items = [i for i in payload if isinstance(i, dict)][:5]
+        return {
+            "json": "array",
+            "length": len(payload),
+            "types": [str(i.get("type"))[:40] for i in items],
+            "keys": keys(items[0]) if items else [],
+        }
+    return {"json": type(payload).__name__ if payload is not None
+            else "unparsed"}
+
+
 @csrf_exempt
 @require_POST
 def csp_report(request):
@@ -125,21 +154,33 @@ def csp_report(request):
 
         journalctl -u cultfilmclub | grep the_cult_film_club.csp
 
+    A body that yields no violation is logged as one "unread" line that
+    gives its outline only (see _shape), so a format the view does not
+    know shows up in the same grep instead of vanishing.
+
     It always answers 204, so a malformed report gives a sender nothing
     to learn from.
     """
     body = request.body[:CSP_REPORT_MAX_BYTES + 1]
-    if len(body) <= CSP_REPORT_MAX_BYTES:
-        try:
-            payload = json.loads(body)
-        except ValueError:
-            payload = None
-        for v in _violations(payload):
-            csp_logger.warning(json.dumps({
-                "page": _safe_url(v["page"]),
-                "directive": str(v["directive"] or "")[:60],
-                "blocked": _safe_url(v["blocked"]),
-                "source": _safe_url(v["source"]),
-                "line": v["line"] if isinstance(v["line"], int) else None,
-            }))
+    if len(body) > CSP_REPORT_MAX_BYTES:
+        csp_logger.warning(json.dumps({"unread": {"json": "too large"}}))
+        return HttpResponse(status=204)
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        payload = None
+    logged = False
+    for v in _violations(payload):
+        logged = True
+        csp_logger.warning(json.dumps({
+            "page": _safe_url(v["page"]),
+            "directive": str(v["directive"] or "")[:60],
+            "blocked": _safe_url(v["blocked"]),
+            "source": _safe_url(v["source"]),
+            "line": v["line"] if isinstance(v["line"], int) else None,
+        }))
+    if not logged:
+        unread = _shape(payload)
+        unread["content_type"] = request.content_type[:60]
+        csp_logger.warning(json.dumps({"unread": unread}))
     return HttpResponse(status=204)

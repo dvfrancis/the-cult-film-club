@@ -338,10 +338,16 @@ PERMISSIONS_POLICY = {
     "usb": [],
 }
 
-# Content-Security-Policy (issue #166). Report-only first: the browser posts
-# what the policy would block to CSP_REPORT_URI, which logs it, and blocks
-# nothing. Read the reports, adjust the sources, then set CSP_REPORT_ONLY to
-# False to enforce the same policy.
+# Content-Security-Policy (issue #166). The policy ran in report-only mode
+# from 30 November to 14 December 2026. The only reports were 5 from Chrome
+# on iOS on 7 December: style-src-attr blocking "inline" on /releases/, with
+# no source file. The server HTML has no style attributes, so Chrome on iOS
+# adds them itself. Expect more of those; they need no change here.
+#
+# The policy is now enforced. The browser blocks what it does not allow, and
+# still posts each violation to CSP_REPORT_URI, which logs it. If a page
+# breaks after a change, set CSP_REPORT_ONLY to True to stop the blocking
+# while the reports show what is missing.
 #
 # Where each source comes from:
 #   js.stripe.com, *.js.stripe.com   Stripe.js and its Elements frames
@@ -356,7 +362,7 @@ PERMISSIONS_POLICY = {
 # style-src has no 'unsafe-inline'. The templates carry no style attributes
 # (separation of concerns), and setting element.style from a script is not
 # affected. Rich text keeps no style attribute either (issue #164).
-CSP_REPORT_ONLY = True
+CSP_REPORT_ONLY = False
 CSP_REPORT_URI = "/csp-report/"
 CONTENT_SECURITY_POLICY = {
     "default-src": ["'self'"],

@@ -7,10 +7,10 @@ X-Content-Type-Options, X-Frame-Options, Referrer-Policy) and this one
 missing. Django 5.2 has no setting for it, so it lives here.
 
 ContentSecurityPolicyMiddleware was added with issue #166. A wrong policy
-can stop Stripe payments, so it starts in report-only mode: the browser
-reports what the policy would block to /csp-report/ and blocks nothing.
-When the reports show only expected sources, CSP_REPORT_ONLY goes False and
-the same policy is enforced. See settings.CONTENT_SECURITY_POLICY.
+can stop Stripe payments, so it ran in report-only mode for two weeks: the
+browser reported what the policy would block to /csp-report/ and blocked
+nothing. The reports showed only expected sources, so CSP_REPORT_ONLY is now
+False and the same policy is enforced. See settings.CONTENT_SECURITY_POLICY.
 """
 
 from django.conf import settings

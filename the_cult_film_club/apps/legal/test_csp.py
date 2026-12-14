@@ -34,10 +34,10 @@ class SerialiseTests(SimpleTestCase):
 
 
 class HeaderTests(TestCase):
-    def test_a_page_gets_the_report_only_header(self):
+    def test_a_page_gets_the_enforced_header(self):
         response = self.client.get(reverse("privacy"))
-        policy = response[REPORT_ONLY]
-        self.assertNotIn(ENFORCED, response)
+        policy = response[ENFORCED]
+        self.assertNotIn(REPORT_ONLY, response)
         self.assertIn("default-src 'self'", policy)
         self.assertIn("frame-src https://js.stripe.com", policy)
         self.assertIn("object-src 'none'", policy)
@@ -49,7 +49,7 @@ class HeaderTests(TestCase):
         )
 
     def test_the_policy_allows_what_the_site_loads(self):
-        policy = self.client.get(reverse("privacy"))[REPORT_ONLY]
+        policy = self.client.get(reverse("privacy"))[ENFORCED]
         for source in (
             "https://www.googletagmanager.com",
             "https://media.cultfilmclub.dominicfrancis.co.uk",
@@ -69,14 +69,19 @@ class HeaderTests(TestCase):
             RequestFactory().get("/")
         )
         self.assertNotIn(REPORT_ONLY, response)
+        self.assertNotIn(ENFORCED, response)
 
-    @override_settings(CSP_REPORT_ONLY=False)
-    def test_the_switch_enforces_the_same_policy(self):
+    @override_settings(CSP_REPORT_ONLY=True)
+    def test_the_switch_can_go_back_to_report_only(self):
         response = self._middleware(HttpResponse("<p>x</p>"))(
             RequestFactory().get("/")
         )
-        self.assertIn(ENFORCED, response)
-        self.assertNotIn(REPORT_ONLY, response)
+        with self.settings(CSP_REPORT_ONLY=False):
+            enforced = self._middleware(HttpResponse("<p>x</p>"))(
+                RequestFactory().get("/")
+            )
+        self.assertNotIn(ENFORCED, response)
+        self.assertEqual(response[REPORT_ONLY], enforced[ENFORCED])
 
     def test_a_view_with_its_own_policy_is_left_alone(self):
         own = HttpResponse("<p>x</p>")
